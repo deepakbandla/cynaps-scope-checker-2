@@ -1,0 +1,83 @@
+{
+  "report_version": "0.1.0",
+  "status": "PROVISIONAL_EXPLORATORY_SPLITS",
+  "created_at_utc": "2026-12-29T14:34:19.920028+00:00",
+  "source_dataset": "data\\raw\\cynaps_batches_001_002_003_004_v1.2.0.jsonl",
+  "source_sha256": "15519b39a1226f6013b3a6f15f605ea3af02df9189022bc734699decec213093",
+  "source_record_count": 1017,
+  "random_seed": 20261229,
+  "target_split_ratios": {
+    "train": 0.7,
+    "validation": 0.15,
+    "locked_test": 0.15
+  },
+  "grouping_method": {
+    "hard_links": [
+      "repeated intent_cluster_id",
+      "repeated lineage_root_id",
+      "repeated conversation_id",
+      "contrast_set_id",
+      "exact normalized query",
+      "exact normalized query plus ordered role-marked history"
+    ],
+    "excluded_broad_field": "intent_family",
+    "caveat": "Existing intent_cluster_id is only one signal; grouping remains provisional and should be manually inspected. No embedding-based semantic review has been performed."
+  },
+  "group_count": 551,
+  "multi_record_group_count": 57,
+  "largest_group_size": 12,
+  "split_summary": {
+    "train": {
+      "records": 711,
+      "groups": 476,
+      "action_counts": {
+        "allow": 338,
+        "fallback": 150,
+        "out_of_scope": 151,
+        "safety_handling": 72
+      },
+      "exploratory_baseline_records": 639,
+      "safety_handling_excluded": 72
+    },
+    "validation": {
+      "records": 153,
+      "groups": 38,
+      "action_counts": {
+        "allow": 73,
+        "fallback": 32,
+        "out_of_scope": 33,
+        "safety_handling": 15
+      },
+      "exploratory_baseline_records": 138,
+      "safety_handling_excluded": 15
+    },
+    "locked_test": {
+      "records": 153,
+      "groups": 37,
+      "action_counts": {
+        "allow": 73,
+        "fallback": 32,
+        "out_of_scope": 33,
+        "safety_handling": 15
+      },
+      "exploratory_baseline_records": 138,
+      "safety_handling_excluded": 15
+    }
+  },
+  "label_status": "All labels remain unreviewed synthetic annotations.",
+  "baseline_scope": {
+    "eligible_actions": [
+      "allow",
+      "out_of_scope",
+      "fallback"
+    ],
+    "excluded_action": "safety_handling",
+    "reason": "Do not train a safety-sensitive action head using unreviewed synthetic safety labels.",
+    "auxiliary_dimensions": "Deferred because no labels have completed review."
+  },
+  "locked_test_handling": "The locked_test partition must not be used for model selection, threshold tuning, or iterative development.",
+  "artifacts": [
+    "data\\splits\\semantic_group_map_v0.1.csv",
+    "data\\splits\\split_assignments_v0.1.csv"
+  ]
+}

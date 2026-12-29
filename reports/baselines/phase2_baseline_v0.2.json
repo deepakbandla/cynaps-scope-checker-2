@@ -1,0 +1,247 @@
+{
+  "report_version": "0.2.0",
+  "status": "EXPLORATORY_BASELINES_ONLY_UNREVIEWED_SYNTHETIC_LABELS",
+  "source_dataset_sha256": "15519b39a1226f6013b3a6f15f605ea3af02df9189022bc734699decec213093",
+  "random_seed": 20261229,
+  "scikit_learn_version": "1.9.1",
+  "label_status": "All labels are unreviewed synthetic annotations; not verified Cynaps policy.",
+  "task": "Three-class expected_action classification; safety_handling excluded.",
+  "model_input": "input.query only. Conversation history is reserved for Phase 3 context experiments.",
+  "training": {
+    "split": "train",
+    "records": 639,
+    "class_counts": {
+      "allow": 338,
+      "fallback": 150,
+      "out_of_scope": 151
+    },
+    "safety_handling_excluded": 72
+  },
+  "validation": {
+    "split": "validation",
+    "records": 138,
+    "class_counts": {
+      "allow": 73,
+      "fallback": 32,
+      "out_of_scope": 33
+    },
+    "safety_handling_excluded": 15
+  },
+  "locked_test": {
+    "status": "SEALED_NOT_USED",
+    "records_evaluated": 0,
+    "safety_handling_excluded_from_any_baseline": 15
+  },
+  "class_order": [
+    "allow",
+    "out_of_scope",
+    "fallback"
+  ],
+  "baselines": {
+    "dummy_most_frequent": {
+      "record_count": 138,
+      "accuracy": 0.5289855072463768,
+      "macro_f1": 0.23064770932069512,
+      "balanced_accuracy": 0.3333333333333333,
+      "per_class": {
+        "allow": {
+          "precision": 0.5289855072463768,
+          "recall": 1.0,
+          "f1": 0.6919431279620853,
+          "support": 73
+        },
+        "out_of_scope": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 33
+        },
+        "fallback": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 32
+        }
+      },
+      "confusion_matrix": {
+        "labels_order": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "rows_actual_columns_predicted": [
+          [
+            73,
+            0,
+            0
+          ],
+          [
+            33,
+            0,
+            0
+          ],
+          [
+            32,
+            0,
+            0
+          ]
+        ]
+      },
+      "allow_boundary_errors": {
+        "false_acceptance_out_of_scope_predicted_allow": 33,
+        "false_rejection_allow_predicted_out_of_scope": 0,
+        "note": "These count only direct allow/out_of_scope confusions; fallback confusions are reported in the full confusion matrix."
+      }
+    },
+    "tfidf_word_1_2_char_wb_3_5_logistic_regression": {
+      "record_count": 138,
+      "accuracy": 0.7536231884057971,
+      "macro_f1": 0.7201204370919179,
+      "balanced_accuracy": 0.6859865781098659,
+      "per_class": {
+        "allow": {
+          "precision": 0.7127659574468085,
+          "recall": 0.9178082191780822,
+          "f1": 0.8023952095808383,
+          "support": 73
+        },
+        "out_of_scope": {
+          "precision": 1.0,
+          "recall": 0.5151515151515151,
+          "f1": 0.68,
+          "support": 33
+        },
+        "fallback": {
+          "precision": 0.7407407407407407,
+          "recall": 0.625,
+          "f1": 0.6779661016949152,
+          "support": 32
+        }
+      },
+      "confusion_matrix": {
+        "labels_order": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "rows_actual_columns_predicted": [
+          [
+            67,
+            0,
+            6
+          ],
+          [
+            15,
+            17,
+            1
+          ],
+          [
+            12,
+            0,
+            20
+          ]
+        ]
+      },
+      "allow_boundary_errors": {
+        "false_acceptance_out_of_scope_predicted_allow": 15,
+        "false_rejection_allow_predicted_out_of_scope": 0,
+        "note": "These count only direct allow/out_of_scope confusions; fallback confusions are reported in the full confusion matrix."
+      }
+    },
+    "tfidf_word_1_2_char_wb_3_5_linear_svc": {
+      "record_count": 138,
+      "accuracy": 0.8188405797101449,
+      "macro_f1": 0.8060686306962374,
+      "balanced_accuracy": 0.7775269821502698,
+      "per_class": {
+        "allow": {
+          "precision": 0.7790697674418605,
+          "recall": 0.9178082191780822,
+          "f1": 0.8427672955974843,
+          "support": 73
+        },
+        "out_of_scope": {
+          "precision": 1.0,
+          "recall": 0.7272727272727273,
+          "f1": 0.8421052631578947,
+          "support": 33
+        },
+        "fallback": {
+          "precision": 0.7857142857142857,
+          "recall": 0.6875,
+          "f1": 0.7333333333333333,
+          "support": 32
+        }
+      },
+      "confusion_matrix": {
+        "labels_order": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "rows_actual_columns_predicted": [
+          [
+            67,
+            0,
+            6
+          ],
+          [
+            9,
+            24,
+            0
+          ],
+          [
+            10,
+            0,
+            22
+          ]
+        ]
+      },
+      "allow_boundary_errors": {
+        "false_acceptance_out_of_scope_predicted_allow": 9,
+        "false_rejection_allow_predicted_out_of_scope": 0,
+        "note": "These count only direct allow/out_of_scope confusions; fallback confusions are reported in the full confusion matrix."
+      }
+    }
+  },
+  "feature_configuration": {
+    "word_ngrams": [
+      1,
+      2
+    ],
+    "character_analyzer": "char_wb",
+    "character_ngrams": [
+      3,
+      5
+    ],
+    "sublinear_tf": true,
+    "lowercase": true,
+    "strip_accents": "unicode"
+  },
+  "classifier_configuration": {
+    "logistic_regression": {
+      "C": 1.0,
+      "max_iter": 2000,
+      "class_weight": null,
+      "solver": "lbfgs"
+    },
+    "linear_svc": {
+      "C": 1.0,
+      "max_iter": 5000,
+      "class_weight": null,
+      "dual": "auto"
+    }
+  },
+  "artifacts": {
+    "tfidf_logistic_model": "C:\\Users\\PC\\Documents\\cynaps-scope-checker-2\\models\\phase2_tfidf_v0.1.joblib",
+    "tfidf_linear_svc_model": "C:\\Users\\PC\\Documents\\cynaps-scope-checker-2\\models\\phase2_tfidf_linear_svc_v0.1.joblib",
+    "validation_predictions": "C:\\Users\\PC\\Documents\\cynaps-scope-checker-2\\reports\\baselines\\phase2_validation_predictions_v0.1.csv"
+  },
+  "limitations": [
+    "Synthetic and unreviewed labels; metrics describe agreement with those labels only.",
+    "Three-class experiment; no safety_handling training or performance claim.",
+    "Query-only lexical baseline; context handling is deferred to Phase 3.",
+    "Provisional automated grouping may miss semantic relationships or over-group examples.",
+    "Validation results are exploratory and do not establish production readiness or policy correctness."
+  ]
+}
