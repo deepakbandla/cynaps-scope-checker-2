@@ -1,11 +1,11 @@
 # Phase 0 Handoff — Project Foundation
 
-**Status:** Local environment, frozen source snapshots, schema validation, and foundational tests verified on the user's Windows machine.
+**Status: COMPLETE.** Phase 0 exit criteria were verified on the user's Windows machine and the initial repository snapshot was committed.
 
 ## Verified environment
 
 - Windows 10, 64-bit.
-- Python 3.11.9 virtual environment.
+- Python 3.11.9 virtual environment (`.venv`).
 - Git 2.53.0.
 - Editable project installation completed.
 - Pytest 8.4.2 installed.
@@ -26,9 +26,17 @@
 
 `python -m pytest -v`
 
-**Result:** 4 passed in 0.16s.
+**Observed final result:** 6 passed in 0.24s.
 
-The dataset verification script also passed and independently printed the expected JSONL hash, byte count, record count, and action distribution.
+`python scripts\verify_dataset.py` also passed and verified both frozen file hashes, byte sizes, record count, schema version and action distribution.
+
+## Git snapshot
+
+- Branch: `main`.
+- Commit: `9675a75` (`phase 0 done`).
+- Final observed status: `nothing to commit, working tree clean`.
+- `.gitattributes` sets LF for text files and disables text conversion for `data/raw/*`.
+- The staged JSONL and manifest were independently compared byte-for-byte against their working copies before commit; both matched their expected SHA-256 hashes.
 
 ## Important limitations
 
@@ -36,8 +44,22 @@ The dataset verification script also passed and independently printed the expect
 - Candidate labels are not approved ground truth.
 - No independent challenge set exists.
 - No model training, inference API, deployment, or production integration was performed.
-- The user's Git working tree has not yet been committed; staging/commit is intentionally left for explicit review.
 
-## Phase 1 handoff
+## Phase 1 Review Status — Final Deviation
 
-Proceed to Phase 1 — Data Audit and Human Review only after reviewing this handoff and confirming the Phase 0 repository state. Preserve both raw source files byte-for-byte; keep all review and adjudication artifacts separate.
+Status: STRUCTURAL AUDIT COMPLETE; HUMAN SEMANTIC REVIEW NOT COMPLETED.
+
+The planned independent human review could not be arranged.
+
+The generated review assignments, packets and sidecar are workflow artifacts only. No human reviews have been submitted.
+
+The project will proceed to Phase 2 under the explicit exploratory-baseline exception in the Revised Project Plan.
+
+Restrictions:
+- Original synthetic labels remain unchanged.
+- Labels are unreviewed and must not be treated as verified ground truth.
+- No safety-sensitive action-head training using unreviewed synthetic safety labels.
+- All results must disclose the dataset's synthetic and unreviewed status.
+- No production-readiness claims are permitted.
+
+Human semantic review and dataset adjudication remain deferred.
