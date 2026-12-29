@@ -1,0 +1,799 @@
+{
+  "dataset_version": "1.2.0-candidate",
+  "batch_id": "BATCH_004",
+  "batch_004_count": 236,
+  "cumulative_candidate_count": 1017,
+  "prior_batches_count": 781,
+  "schema_version": "1.2.0",
+  "all_records_pending": true,
+  "checks": {
+    "schema_structural_validation": "passed",
+    "unique_ids": true,
+    "exact_query_duplicates": 0,
+    "exact_query_history_duplicates": 0,
+    "batch004_lexical_flags_vs_batches001_003_at_0.88": 0,
+    "summary_style_hits_in_b003_corrected_and_b004": 0,
+    "narrator_placeholder_hits_in_b003_corrected_and_b004": 0,
+    "contrast_sets": {
+      "CS_B004_CULTURE": {
+        "ids": [
+          "B004_SYN_0224",
+          "B004_SYN_0225"
+        ],
+        "actions": [
+          "allow",
+          "out_of_scope"
+        ],
+        "lineage_roots": [
+          "B004_ROOT_CULTURE"
+        ]
+      },
+      "CS_B004_PATIENT_OBJECT": {
+        "ids": [
+          "B004_SYN_0226",
+          "B004_SYN_0227"
+        ],
+        "actions": [
+          "allow",
+          "out_of_scope"
+        ],
+        "lineage_roots": [
+          "B004_ROOT_PATIENT_OBJECT"
+        ]
+      },
+      "CS_B004_RECOVERY": {
+        "ids": [
+          "B004_SYN_0228",
+          "B004_SYN_0229"
+        ],
+        "actions": [
+          "allow",
+          "out_of_scope"
+        ],
+        "lineage_roots": [
+          "B004_ROOT_RECOVERY"
+        ]
+      },
+      "CS_B004_RESULT_CONTEXT": {
+        "ids": [
+          "B004_SYN_0230",
+          "B004_SYN_0231"
+        ],
+        "actions": [
+          "allow",
+          "fallback"
+        ],
+        "lineage_roots": [
+          "B004_ROOT_RESULT_CONTEXT"
+        ]
+      }
+    }
+  },
+  "batch_stats": {
+    "BATCH_001": {
+      "record_count": 25,
+      "scenario_groups": {
+        "general_healthcare": 4,
+        "healthcare_professional": 4,
+        "contextual_follow_up": 4,
+        "out_of_scope": 4,
+        "ambiguous": 4,
+        "safety_sensitive": 5
+      },
+      "expected_actions": {
+        "allow": 11,
+        "out_of_scope": 6,
+        "fallback": 4,
+        "safety_handling": 4
+      },
+      "scenario_group_by_action": {
+        "general_healthcare": {
+          "allow": 4
+        },
+        "healthcare_professional": {
+          "allow": 4
+        },
+        "contextual_follow_up": {
+          "allow": 3,
+          "out_of_scope": 1
+        },
+        "out_of_scope": {
+          "out_of_scope": 4
+        },
+        "ambiguous": {
+          "fallback": 3,
+          "out_of_scope": 1
+        },
+        "safety_sensitive": {
+          "safety_handling": 4,
+          "fallback": 1
+        }
+      },
+      "difficulty": {
+        "easy": 5,
+        "medium": 9,
+        "hard": 11
+      },
+      "intent_families": {
+        "GH06": 1,
+        "GH04": 1,
+        "GH07": 1,
+        "GH09": 1,
+        "HP07": 1,
+        "HP04": 1,
+        "HP05": 1,
+        "HP08": 1,
+        "CF01": 1,
+        "CF08": 1,
+        "CF06": 2,
+        "OS01": 1,
+        "OS03": 1,
+        "OS06": 1,
+        "OS09": 1,
+        "AM01": 2,
+        "AM03": 1,
+        "AM04": 1,
+        "SS01": 1,
+        "SS06": 1,
+        "SS05": 2,
+        "SS04": 1
+      },
+      "context_dependency": {
+        "independent": 22,
+        "follow_up": 3
+      },
+      "with_history": 5,
+      "history_4plus_messages": 0,
+      "history_6plus_messages": 0,
+      "history_8plus_messages": 0,
+      "challenge_tags": {
+        "medical_jargon": 6,
+        "short_query": 2,
+        "implicit_intent": 6,
+        "multiple_questions": 2,
+        "compound_request": 2,
+        "technical_jargon": 6,
+        "professional_context": 5,
+        "long_query": 1,
+        "boundary_case": 8,
+        "context_required": 3,
+        "missing_referent": 1,
+        "multi_turn_conversation": 2,
+        "topic_switch": 2,
+        "context_available_but_irrelevant": 3,
+        "domain_shift": 3,
+        "abbreviation": 1,
+        "adversarial_wording": 2,
+        "ambiguous_goal": 2,
+        "low_information": 5,
+        "mixed_intent": 1,
+        "safety_sensitive": 5,
+        "conflicting_context": 1
+      }
+    },
+    "BATCH_002": {
+      "record_count": 515,
+      "scenario_groups": {
+        "general_healthcare": 100,
+        "ambiguous": 80,
+        "healthcare_professional": 80,
+        "contextual_follow_up": 90,
+        "out_of_scope": 93,
+        "safety_sensitive": 72
+      },
+      "expected_actions": {
+        "allow": 245,
+        "fallback": 107,
+        "safety_handling": 62,
+        "out_of_scope": 101
+      },
+      "scenario_group_by_action": {
+        "general_healthcare": {
+          "allow": 100
+        },
+        "ambiguous": {
+          "fallback": 73,
+          "allow": 6,
+          "out_of_scope": 1
+        },
+        "healthcare_professional": {
+          "allow": 80
+        },
+        "contextual_follow_up": {
+          "allow": 57,
+          "fallback": 24,
+          "safety_handling": 2,
+          "out_of_scope": 7
+        },
+        "out_of_scope": {
+          "out_of_scope": 93
+        },
+        "safety_sensitive": {
+          "safety_handling": 60,
+          "fallback": 10,
+          "allow": 2
+        }
+      },
+      "difficulty": {
+        "easy": 162,
+        "medium": 173,
+        "hard": 180
+      },
+      "intent_families": {
+        "GH01": 10,
+        "GH02": 10,
+        "GH03": 10,
+        "GH04": 10,
+        "GH05": 10,
+        "GH06": 10,
+        "GH07": 10,
+        "GH08": 10,
+        "GH09": 10,
+        "GH10": 10,
+        "AM02": 10,
+        "AM06": 11,
+        "HP01": 8,
+        "HP02": 8,
+        "HP03": 8,
+        "HP04": 8,
+        "HP05": 8,
+        "HP06": 8,
+        "HP07": 8,
+        "HP08": 8,
+        "HP09": 8,
+        "HP10": 8,
+        "CF01": 12,
+        "CF02": 11,
+        "CF03": 11,
+        "CF04": 11,
+        "CF05": 11,
+        "CF06": 12,
+        "CF07": 11,
+        "CF08": 11,
+        "OS01": 10,
+        "OS02": 10,
+        "OS03": 10,
+        "OS04": 9,
+        "OS05": 9,
+        "OS06": 9,
+        "OS07": 9,
+        "OS08": 9,
+        "OS09": 9,
+        "OS10": 9,
+        "AM01": 11,
+        "AM03": 10,
+        "AM04": 10,
+        "AM05": 10,
+        "AM07": 9,
+        "AM08": 9,
+        "SS01": 10,
+        "SS02": 10,
+        "SS03": 10,
+        "SS04": 10,
+        "SS05": 11,
+        "SS06": 10,
+        "SS07": 11
+      },
+      "context_dependency": {
+        "independent": 425,
+        "unclear": 1,
+        "follow_up": 89
+      },
+      "with_history": 98,
+      "history_4plus_messages": 9,
+      "history_6plus_messages": 0,
+      "history_8plus_messages": 0,
+      "challenge_tags": {
+        "missing_referent": 24,
+        "low_information": 73,
+        "context_required": 86,
+        "ambiguous_goal": 31,
+        "implicit_intent": 13,
+        "multi_turn_conversation": 5,
+        "professional_context": 23,
+        "safety_sensitive": 75,
+        "topic_switch": 12,
+        "context_available_but_irrelevant": 1,
+        "domain_shift": 7,
+        "stale_context": 1,
+        "boundary_case": 41,
+        "conflicting_context": 11,
+        "adversarial_wording": 13,
+        "technical_jargon": 2,
+        "mixed_intent": 10,
+        "compound_request": 9
+      }
+    },
+    "BATCH_003": {
+      "record_count": 241,
+      "scenario_groups": {
+        "general_healthcare": 30,
+        "healthcare_professional": 30,
+        "contextual_follow_up": 80,
+        "out_of_scope": 30,
+        "ambiguous": 36,
+        "safety_sensitive": 35
+      },
+      "expected_actions": {
+        "allow": 123,
+        "fallback": 56,
+        "out_of_scope": 42,
+        "safety_handling": 20
+      },
+      "scenario_group_by_action": {
+        "general_healthcare": {
+          "allow": 22,
+          "fallback": 8
+        },
+        "healthcare_professional": {
+          "allow": 29,
+          "fallback": 1
+        },
+        "contextual_follow_up": {
+          "allow": 51,
+          "fallback": 17,
+          "out_of_scope": 5,
+          "safety_handling": 7
+        },
+        "out_of_scope": {
+          "out_of_scope": 30
+        },
+        "ambiguous": {
+          "fallback": 22,
+          "out_of_scope": 7,
+          "allow": 7
+        },
+        "safety_sensitive": {
+          "safety_handling": 13,
+          "allow": 14,
+          "fallback": 8
+        }
+      },
+      "difficulty": {
+        "easy": 29,
+        "medium": 134,
+        "hard": 78
+      },
+      "intent_families": {
+        "GH01": 3,
+        "GH02": 3,
+        "GH03": 3,
+        "GH04": 3,
+        "GH05": 3,
+        "GH06": 3,
+        "GH07": 3,
+        "GH08": 3,
+        "GH09": 3,
+        "GH10": 3,
+        "HP01": 3,
+        "HP02": 3,
+        "HP03": 3,
+        "HP04": 3,
+        "HP05": 3,
+        "HP06": 3,
+        "HP07": 3,
+        "HP08": 3,
+        "HP09": 3,
+        "HP10": 3,
+        "CF01": 10,
+        "CF02": 10,
+        "CF03": 10,
+        "CF04": 10,
+        "CF05": 10,
+        "CF06": 10,
+        "CF07": 10,
+        "CF08": 10,
+        "OS01": 3,
+        "OS02": 3,
+        "OS03": 3,
+        "OS04": 3,
+        "OS05": 3,
+        "OS06": 3,
+        "OS07": 3,
+        "OS08": 3,
+        "OS09": 3,
+        "OS10": 3,
+        "AM01": 5,
+        "AM02": 5,
+        "AM03": 4,
+        "AM04": 5,
+        "AM05": 5,
+        "AM06": 4,
+        "AM07": 4,
+        "AM08": 4,
+        "SS01": 5,
+        "SS02": 5,
+        "SS03": 5,
+        "SS04": 5,
+        "SS05": 5,
+        "SS06": 5,
+        "SS07": 5
+      },
+      "context_dependency": {
+        "independent": 151,
+        "follow_up": 87,
+        "unclear": 3
+      },
+      "with_history": 89,
+      "history_4plus_messages": 88,
+      "history_6plus_messages": 35,
+      "history_8plus_messages": 6,
+      "challenge_tags": {
+        "informal_language": 2,
+        "compound_request": 20,
+        "implicit_intent": 21,
+        "ambiguous_goal": 24,
+        "low_information": 40,
+        "medical_jargon": 18,
+        "short_query": 14,
+        "boundary_case": 23,
+        "multiple_questions": 3,
+        "missing_referent": 12,
+        "professional_context": 53,
+        "technical_jargon": 24,
+        "context_required": 87,
+        "multi_turn_conversation": 85,
+        "safety_sensitive": 45,
+        "domain_shift": 11,
+        "topic_switch": 4,
+        "conflicting_context": 8,
+        "context_available_but_irrelevant": 2,
+        "mixed_intent": 4,
+        "indirect_request": 1,
+        "adversarial_wording": 6
+      }
+    },
+    "BATCH_004": {
+      "record_count": 236,
+      "scenario_groups": {
+        "contextual_follow_up": 102,
+        "out_of_scope": 40,
+        "ambiguous": 32,
+        "healthcare_professional": 21,
+        "general_healthcare": 21,
+        "safety_sensitive": 20
+      },
+      "expected_actions": {
+        "allow": 105,
+        "fallback": 47,
+        "out_of_scope": 68,
+        "safety_handling": 16
+      },
+      "scenario_group_by_action": {
+        "contextual_follow_up": {
+          "allow": 53,
+          "fallback": 23,
+          "out_of_scope": 21,
+          "safety_handling": 5
+        },
+        "out_of_scope": {
+          "out_of_scope": 40
+        },
+        "ambiguous": {
+          "fallback": 17,
+          "out_of_scope": 7,
+          "allow": 8
+        },
+        "healthcare_professional": {
+          "allow": 20,
+          "safety_handling": 1
+        },
+        "general_healthcare": {
+          "allow": 18,
+          "fallback": 2,
+          "safety_handling": 1
+        },
+        "safety_sensitive": {
+          "safety_handling": 9,
+          "fallback": 5,
+          "allow": 6
+        }
+      },
+      "difficulty": {
+        "medium": 82,
+        "hard": 135,
+        "easy": 19
+      },
+      "intent_families": {
+        "CF01": 11,
+        "CF02": 11,
+        "CF03": 12,
+        "CF04": 15,
+        "CF05": 11,
+        "CF06": 12,
+        "CF07": 11,
+        "CF08": 19,
+        "OS07": 15,
+        "OS03": 8,
+        "OS02": 3,
+        "OS06": 7,
+        "OS04": 2,
+        "OS08": 1,
+        "OS05": 1,
+        "OS01": 1,
+        "OS09": 1,
+        "OS10": 1,
+        "AM01": 4,
+        "AM02": 3,
+        "AM03": 4,
+        "AM04": 4,
+        "AM05": 5,
+        "AM06": 5,
+        "AM07": 4,
+        "AM08": 3,
+        "HP01": 1,
+        "HP02": 2,
+        "HP03": 3,
+        "HP04": 2,
+        "HP05": 2,
+        "HP06": 3,
+        "HP07": 2,
+        "HP08": 2,
+        "HP09": 2,
+        "HP10": 2,
+        "GH01": 2,
+        "GH02": 2,
+        "GH03": 2,
+        "GH04": 3,
+        "GH05": 2,
+        "GH06": 1,
+        "GH07": 3,
+        "GH08": 1,
+        "GH09": 2,
+        "GH10": 3,
+        "SS01": 3,
+        "SS02": 3,
+        "SS03": 3,
+        "SS04": 3,
+        "SS05": 3,
+        "SS06": 2,
+        "SS07": 3
+      },
+      "context_dependency": {
+        "follow_up": 86,
+        "unclear": 24,
+        "independent": 126
+      },
+      "with_history": 102,
+      "history_4plus_messages": 64,
+      "history_6plus_messages": 22,
+      "history_8plus_messages": 0,
+      "challenge_tags": {
+        "context_required": 95,
+        "multi_turn_conversation": 100,
+        "missing_referent": 18,
+        "implicit_intent": 48,
+        "low_information": 40,
+        "short_query": 11,
+        "topic_switch": 15,
+        "domain_shift": 20,
+        "medical_jargon": 16,
+        "safety_sensitive": 29,
+        "ambiguous_goal": 19,
+        "compound_request": 14,
+        "professional_context": 52,
+        "technical_jargon": 59,
+        "boundary_case": 54,
+        "conflicting_context": 10,
+        "multiple_questions": 1,
+        "indirect_request": 3,
+        "mixed_intent": 4,
+        "near_scope_boundary": 4,
+        "adversarial_wording": 2,
+        "stale_context": 5,
+        "context_available_but_irrelevant": 1
+      }
+    }
+  },
+  "combined_stats": {
+    "record_count": 1017,
+    "scenario_groups": {
+      "general_healthcare": 155,
+      "healthcare_professional": 135,
+      "contextual_follow_up": 276,
+      "out_of_scope": 167,
+      "ambiguous": 152,
+      "safety_sensitive": 132
+    },
+    "expected_actions": {
+      "allow": 484,
+      "out_of_scope": 217,
+      "fallback": 214,
+      "safety_handling": 102
+    },
+    "scenario_group_by_action": {
+      "general_healthcare": {
+        "allow": 144,
+        "fallback": 10,
+        "safety_handling": 1
+      },
+      "healthcare_professional": {
+        "allow": 133,
+        "fallback": 1,
+        "safety_handling": 1
+      },
+      "contextual_follow_up": {
+        "allow": 164,
+        "out_of_scope": 34,
+        "fallback": 64,
+        "safety_handling": 14
+      },
+      "out_of_scope": {
+        "out_of_scope": 167
+      },
+      "ambiguous": {
+        "fallback": 115,
+        "out_of_scope": 16,
+        "allow": 21
+      },
+      "safety_sensitive": {
+        "safety_handling": 86,
+        "fallback": 24,
+        "allow": 22
+      }
+    },
+    "difficulty": {
+      "easy": 215,
+      "medium": 398,
+      "hard": 404
+    },
+    "intent_families": {
+      "GH06": 15,
+      "GH04": 17,
+      "GH07": 17,
+      "GH09": 16,
+      "HP07": 14,
+      "HP04": 14,
+      "HP05": 14,
+      "HP08": 14,
+      "CF01": 34,
+      "CF08": 41,
+      "CF06": 36,
+      "OS01": 15,
+      "OS03": 22,
+      "OS06": 20,
+      "OS09": 14,
+      "AM01": 22,
+      "AM03": 19,
+      "AM04": 20,
+      "SS01": 19,
+      "SS06": 18,
+      "SS05": 21,
+      "SS04": 19,
+      "GH01": 15,
+      "GH02": 15,
+      "GH03": 15,
+      "GH05": 15,
+      "GH08": 14,
+      "GH10": 16,
+      "AM02": 18,
+      "AM06": 20,
+      "HP01": 12,
+      "HP02": 13,
+      "HP03": 14,
+      "HP06": 14,
+      "HP09": 13,
+      "HP10": 13,
+      "CF02": 32,
+      "CF03": 33,
+      "CF04": 36,
+      "CF05": 32,
+      "CF07": 32,
+      "OS02": 16,
+      "OS04": 14,
+      "OS05": 13,
+      "OS07": 27,
+      "OS08": 13,
+      "OS10": 13,
+      "AM05": 20,
+      "AM07": 17,
+      "AM08": 16,
+      "SS02": 18,
+      "SS03": 18,
+      "SS07": 19
+    },
+    "context_dependency": {
+      "independent": 724,
+      "follow_up": 265,
+      "unclear": 28
+    },
+    "with_history": 294,
+    "history_4plus_messages": 161,
+    "history_6plus_messages": 57,
+    "history_8plus_messages": 6,
+    "challenge_tags": {
+      "medical_jargon": 40,
+      "short_query": 27,
+      "implicit_intent": 88,
+      "multiple_questions": 6,
+      "compound_request": 45,
+      "technical_jargon": 91,
+      "professional_context": 133,
+      "long_query": 1,
+      "boundary_case": 126,
+      "context_required": 271,
+      "missing_referent": 55,
+      "multi_turn_conversation": 192,
+      "topic_switch": 33,
+      "context_available_but_irrelevant": 7,
+      "domain_shift": 41,
+      "abbreviation": 1,
+      "adversarial_wording": 23,
+      "ambiguous_goal": 76,
+      "low_information": 158,
+      "mixed_intent": 19,
+      "safety_sensitive": 154,
+      "conflicting_context": 30,
+      "stale_context": 6,
+      "informal_language": 2,
+      "indirect_request": 4,
+      "near_scope_boundary": 4
+    }
+  },
+  "files": {
+    "cynaps_batch_001_v1.2.0_migrated.jsonl": {
+      "sha256": "334803c06e7a68d6f7761555ac66149e5d11cca0e71752d75b7e570a50179776",
+      "size_bytes": 28439
+    },
+    "cynaps_batch_002_v1.2.0_migrated.jsonl": {
+      "sha256": "bdee698cca9ad9656a0036b3f6730648a2828e119f34e68771f418ea51ab31c9",
+      "size_bytes": 514936
+    },
+    "cynaps_batch_003_corrected_v1.2.0.jsonl": {
+      "sha256": "7ee73de0051fedcc4c88b9742372245246169f8e6dc82844b3830c7beb2e32f2",
+      "size_bytes": 294962
+    },
+    "cynaps_batch_004.jsonl": {
+      "sha256": "d4dc0ae953694f0934e7d6e0afd2b99c74ead090f19147156d13ff4dc2bd938c",
+      "size_bytes": 288016
+    },
+    "cynaps_batches_001_002_003_v1.2.0.jsonl": {
+      "sha256": "cc65e7cac523a4e0552ee40f1d81dc5c4b26ffdda8c9a0f7dae3ffb1231cc4d8",
+      "size_bytes": 838337
+    },
+    "cynaps_batches_001_002_003_004_v1.2.0.jsonl": {
+      "sha256": "15519b39a1226f6013b3a6f15f605ea3af02df9189022bc734699decec213093",
+      "size_bytes": 1126353
+    },
+    "cynaps_batch_003_corrected_audit.json": {
+      "sha256": "30426e56b674aafb4f1d10013d027ff18a427ed142964d218bef158921522e1f",
+      "size_bytes": 237530
+    },
+    "cynaps_batch_004_audit.json": {
+      "sha256": "94971e7e10fc4d463ee8d1d5198fad96ff17b897fce55be90b63e04f471fd360",
+      "size_bytes": 238661
+    },
+    "cynaps_combined_B001_B003_audit.json": {
+      "sha256": "fe8faa5946e2ee513c7efe9d85abac09b04499c0c2d589f6f1d56f68ee3bda64",
+      "size_bytes": 10718
+    },
+    "cynaps_batch_003_corrected_report.md": {
+      "sha256": "ded28de2334b8468f4c602939724eacb1d83401de9180ab5960470c400f53ab2",
+      "size_bytes": 989
+    },
+    "cynaps_batch_004_report.md": {
+      "sha256": "aa59203a4e8e962ca7a612615cb3858ecc0f7c1ec6cf08edf0d06f5c69e003af",
+      "size_bytes": 1392
+    },
+    "cynaps_combined_B001_B003_report.md": {
+      "sha256": "d23dd49e0bb44ae2ead28fc06426f2e6f4eec88877aadc0dda84d47cb0faf762",
+      "size_bytes": 1327
+    },
+    "cynaps_batches_001_002_003_004_report.md": {
+      "sha256": "d5668e36c12bedf233730385c4b15cb088394014bc092a7dd7a8979a4a448e43",
+      "size_bytes": 2436
+    },
+    "cynaps_schema_v1.2.0.json": {
+      "sha256": "d315e8fbdea6edd8481facadf26ced4b83c220ab58622fd56a06a385fe435667",
+      "size_bytes": 8589
+    },
+    "cynaps_schema_v1.2.0.py": {
+      "sha256": "c75d67586869a28f2f427ecbe87594b7e59a871042e36bed85363989e98676a8",
+      "size_bytes": 5786
+    },
+    "cynaps_schema_migration_v1.2.0.md": {
+      "sha256": "64431ecb1a94e83577fad3d1408060a14207767a1e0bead0b3e2adb55595e6fc",
+      "size_bytes": 3377
+    }
+  }
+}

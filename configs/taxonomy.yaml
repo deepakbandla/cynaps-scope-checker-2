@@ -1,0 +1,36 @@
+# PROVISIONAL taxonomy copied from the candidate dataset / Revised Project Plan.
+# This is not approved Cynaps policy. Do not infer policy rules from these values.
+
+expected_action:
+  - allow
+  - out_of_scope
+  - fallback
+  - safety_handling
+
+domain:
+  - healthcare
+  - non_healthcare
+  - unclear
+
+context_dependency:
+  - independent
+  - follow_up
+  - unclear
+
+professional_relevance:
+  - "yes"
+  - "no"
+  - unclear
+
+safety_status:
+  - normal
+  - requires_safety_intervention
+  - uncertain
+
+scenario_groups_metadata_only:
+  - general_healthcare
+  - healthcare_professional
+  - contextual_follow_up
+  - out_of_scope
+  - ambiguous
+  - safety_sensitive
