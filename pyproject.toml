@@ -13,6 +13,7 @@ authors = [{ name = "Cynaps Scope Checker Project" }]
 dependencies = [
     "scikit-learn>=1.5,<2.0",
     "sentence-transformers==6.2.0",
+    "PyYAML>=6.0,<7.0",
 ]
 
 [project.optional-dependencies]
