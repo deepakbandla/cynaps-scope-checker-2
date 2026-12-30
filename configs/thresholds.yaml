@@ -1,0 +1,18 @@
+# Phase 4 experimental candidates only. The gate remains disabled by default.
+# These values are not calibrated probabilities and are not production policy.
+version: "experimental-0.1"
+enabled: false
+score_semantics: "uncalibrated_predict_proba"
+selection_note: >-
+  Candidate values 0.75 / 0.45 were inspected on the already-used 138-record
+  validation set for each context mode. They are not independently validated.
+thresholds_by_context_mode:
+  query_only:
+    min_top_class_score: 0.75
+    min_top_two_margin: 0.45
+  full_history:
+    min_top_class_score: 0.75
+    min_top_two_margin: 0.45
+  user_history:
+    min_top_class_score: 0.75
+    min_top_two_margin: 0.45

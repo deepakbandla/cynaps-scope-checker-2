@@ -1,0 +1,9 @@
+# One provisional profile only. Do not add product-specific mappings without
+# authorized scope requirements from the policy owner.
+profiles:
+  default:
+    version: "provisional-0.1"
+    action_mapping:
+      allow: allow
+      out_of_scope: out_of_scope
+      fallback: fallback
