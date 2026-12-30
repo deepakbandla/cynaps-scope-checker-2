@@ -1,0 +1,2336 @@
+{
+  "report_version": "0.2.0",
+  "phase": 3,
+  "status": "EXPLORATORY_CONTEXT_AND_SEMANTIC_EXPERIMENTS_UNREVIEWED_SYNTHETIC_LABELS",
+  "source_dataset_sha256": "15519b39a1226f6013b3a6f15f605ea3af02df9189022bc734699decec213093",
+  "source_record_count": 1017,
+  "label_status": "All labels are unreviewed synthetic annotations; not verified Cynaps policy.",
+  "task": "Three-class expected_action classification; safety_handling excluded.",
+  "model": {
+    "repository": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "revision_source": "Hugging Face model repository API, resolved 2026-12-29.",
+    "embedding_dimension": 384,
+    "max_seq_length": 256,
+    "frozen": true,
+    "device": "cpu",
+    "normalize_embeddings": true,
+    "sentence_transformers_version": "6.2.0",
+    "scikit_learn_version": "1.9.1",
+    "python_version": "3.11.9",
+    "torch_version": "2.16.0+cpu"
+  },
+  "context_contract": {
+    "modes": [
+      "query_only",
+      "full_history",
+      "user_history"
+    ],
+    "max_history_messages": 8,
+    "roles_in_full_history": [
+      "user",
+      "assistant"
+    ],
+    "user_history_role": "user",
+    "ordering": "Preserve supplied oldest-to-newest order.",
+    "latest_query": "Always formatted separately and given token-budget priority.",
+    "token_window": "256 model tokens including special tokens; include newest complete history messages that fit; drop older messages first.",
+    "system_messages": "Excluded from context features.",
+    "classifier_outputs": "Not added by the formatter. Assistant-role content cannot be reliably identified as classifier-generated from this dataset; user-only ablation is the leakage diagnostic.",
+    "future_turns": "Not available to formatter; input contract accepts prior history only."
+  },
+  "training": {
+    "split": "train",
+    "records": 639,
+    "class_counts": {
+      "allow": 338,
+      "fallback": 150,
+      "out_of_scope": 151
+    },
+    "safety_handling_excluded": 72
+  },
+  "validation": {
+    "split": "validation",
+    "records": 138,
+    "class_counts": {
+      "allow": 73,
+      "fallback": 32,
+      "out_of_scope": 33
+    },
+    "safety_handling_excluded": 15
+  },
+  "locked_test": {
+    "status": "SEALED_NOT_USED",
+    "records_evaluated": 0,
+    "records_materialized_for_modeling": 0,
+    "safety_handling_excluded": 15
+  },
+  "embedding_classifier": {
+    "type": "LogisticRegression",
+    "C": 1.0,
+    "max_iter": 2000,
+    "solver": "lbfgs",
+    "class_weight": null,
+    "random_seed": 20261229
+  },
+  "metric_definitions": {
+    "macro_f1": "Unweighted mean F1 over classes with positive support in y_true; classes absent from a slice are excluded.",
+    "macro_f1_all_classes": "Unweighted mean over all three fixed classes; unsupported classes contribute zero and this value is supplementary.",
+    "balanced_accuracy": "Mean recall over classes with positive support; null when fewer than two classes are represented in y_true.",
+    "per_class_unsupported": "Precision, recall and F1 are null when a class has zero true support.",
+    "confusion_matrix": "Always retains fixed class order: allow, out_of_scope, fallback."
+  },
+  "experiments": {
+    "query_only": {
+      "record_count": 138,
+      "accuracy": 0.782608695652174,
+      "macro_f1": 0.7787910667273802,
+      "macro_f1_scope": "classes_present_in_y_true",
+      "macro_f1_all_classes": 0.7787910667273802,
+      "balanced_accuracy": 0.7817386190673862,
+      "balanced_accuracy_defined": true,
+      "classes_present_in_y_true": [
+        "allow",
+        "out_of_scope",
+        "fallback"
+      ],
+      "per_class": {
+        "allow": {
+          "precision": 0.8260869565217391,
+          "recall": 0.7808219178082192,
+          "f1": 0.8028169014084506,
+          "support": 73
+        },
+        "out_of_scope": {
+          "precision": 0.96875,
+          "recall": 0.9393939393939394,
+          "f1": 0.9538461538461539,
+          "support": 33
+        },
+        "fallback": {
+          "precision": 0.5405405405405406,
+          "recall": 0.625,
+          "f1": 0.5797101449275363,
+          "support": 32
+        }
+      },
+      "confusion_matrix": {
+        "labels_order": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "rows_actual_columns_predicted": [
+          [
+            57,
+            0,
+            16
+          ],
+          [
+            1,
+            31,
+            1
+          ],
+          [
+            11,
+            1,
+            20
+          ]
+        ]
+      },
+      "allow_boundary_errors": {
+        "false_acceptance_out_of_scope_predicted_allow": 1,
+        "false_rejection_allow_predicted_out_of_scope": 0,
+        "allow_predicted_fallback": 16,
+        "fallback_predicted_allow": 11
+      }
+    },
+    "full_history": {
+      "record_count": 138,
+      "accuracy": 0.8405797101449275,
+      "macro_f1": 0.8177246187994595,
+      "macro_f1_scope": "classes_present_in_y_true",
+      "macro_f1_all_classes": 0.8177246187994595,
+      "balanced_accuracy": 0.8007169295696693,
+      "balanced_accuracy_defined": true,
+      "classes_present_in_y_true": [
+        "allow",
+        "out_of_scope",
+        "fallback"
+      ],
+      "per_class": {
+        "allow": {
+          "precision": 0.8095238095238095,
+          "recall": 0.9315068493150684,
+          "f1": 0.8662420382165604,
+          "support": 73
+        },
+        "out_of_scope": {
+          "precision": 1.0,
+          "recall": 0.9393939393939394,
+          "f1": 0.96875,
+          "support": 33
+        },
+        "fallback": {
+          "precision": 0.7391304347826086,
+          "recall": 0.53125,
+          "f1": 0.6181818181818182,
+          "support": 32
+        }
+      },
+      "confusion_matrix": {
+        "labels_order": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "rows_actual_columns_predicted": [
+          [
+            68,
+            0,
+            5
+          ],
+          [
+            1,
+            31,
+            1
+          ],
+          [
+            15,
+            0,
+            17
+          ]
+        ]
+      },
+      "allow_boundary_errors": {
+        "false_acceptance_out_of_scope_predicted_allow": 1,
+        "false_rejection_allow_predicted_out_of_scope": 0,
+        "allow_predicted_fallback": 5,
+        "fallback_predicted_allow": 15
+      }
+    },
+    "user_history": {
+      "record_count": 138,
+      "accuracy": 0.8478260869565217,
+      "macro_f1": 0.8313507613076578,
+      "macro_f1_scope": "classes_present_in_y_true",
+      "macro_f1_all_classes": 0.8313507613076578,
+      "balanced_accuracy": 0.8169840528573405,
+      "balanced_accuracy_defined": true,
+      "classes_present_in_y_true": [
+        "allow",
+        "out_of_scope",
+        "fallback"
+      ],
+      "per_class": {
+        "allow": {
+          "precision": 0.8271604938271605,
+          "recall": 0.9178082191780822,
+          "f1": 0.8701298701298701,
+          "support": 73
+        },
+        "out_of_scope": {
+          "precision": 1.0,
+          "recall": 0.9393939393939394,
+          "f1": 0.96875,
+          "support": 33
+        },
+        "fallback": {
+          "precision": 0.7307692307692307,
+          "recall": 0.59375,
+          "f1": 0.6551724137931033,
+          "support": 32
+        }
+      },
+      "confusion_matrix": {
+        "labels_order": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "rows_actual_columns_predicted": [
+          [
+            67,
+            0,
+            6
+          ],
+          [
+            1,
+            31,
+            1
+          ],
+          [
+            13,
+            0,
+            19
+          ]
+        ]
+      },
+      "allow_boundary_errors": {
+        "false_acceptance_out_of_scope_predicted_allow": 1,
+        "false_rejection_allow_predicted_out_of_scope": 0,
+        "allow_predicted_fallback": 6,
+        "fallback_predicted_allow": 13
+      }
+    }
+  },
+  "phase2_lexical_reference": {
+    "model": "TF-IDF word 1-2 grams + char_wb 3-5 grams + LinearSVC",
+    "metrics": {
+      "record_count": 138,
+      "accuracy": 0.8188405797101449,
+      "macro_f1": 0.8060686306962374,
+      "balanced_accuracy": 0.7775269821502698,
+      "per_class": {
+        "allow": {
+          "precision": 0.7790697674418605,
+          "recall": 0.9178082191780822,
+          "f1": 0.8427672955974843,
+          "support": 73
+        },
+        "out_of_scope": {
+          "precision": 1.0,
+          "recall": 0.7272727272727273,
+          "f1": 0.8421052631578947,
+          "support": 33
+        },
+        "fallback": {
+          "precision": 0.7857142857142857,
+          "recall": 0.6875,
+          "f1": 0.7333333333333333,
+          "support": 32
+        }
+      },
+      "confusion_matrix": {
+        "labels_order": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "rows_actual_columns_predicted": [
+          [
+            67,
+            0,
+            6
+          ],
+          [
+            9,
+            24,
+            0
+          ],
+          [
+            10,
+            0,
+            22
+          ]
+        ]
+      },
+      "allow_boundary_errors": {
+        "false_acceptance_out_of_scope_predicted_allow": 9,
+        "false_rejection_allow_predicted_out_of_scope": 0,
+        "note": "These count only direct allow/out_of_scope confusions; fallback confusions are reported in the full confusion matrix."
+      }
+    }
+  },
+  "validation_leading_embedding_variant": "user_history",
+  "validation_slices": {
+    "history_present": {
+      "record_count": 55,
+      "metrics": {
+        "query_only": {
+          "record_count": 55,
+          "accuracy": 0.6181818181818182,
+          "macro_f1": 0.6310892172961139,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.6310892172961139,
+          "balanced_accuracy": 0.7598997493734335,
+          "balanced_accuracy_defined": true,
+          "classes_present_in_y_true": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": 0.8260869565217391,
+              "recall": 0.5428571428571428,
+              "f1": 0.6551724137931034,
+              "support": 35
+            },
+            "out_of_scope": {
+              "precision": 0.5,
+              "recall": 1.0,
+              "f1": 0.6666666666666666,
+              "support": 1
+            },
+            "fallback": {
+              "precision": 0.4666666666666667,
+              "recall": 0.7368421052631579,
+              "f1": 0.5714285714285714,
+              "support": 19
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                19,
+                0,
+                16
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                4,
+                1,
+                14
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 16,
+            "fallback_predicted_allow": 4
+          }
+        },
+        "full_history": {
+          "record_count": 55,
+          "accuracy": 0.6909090909090909,
+          "macro_f1": 0.7436112274821953,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.7436112274821953,
+          "balanced_accuracy": 0.7418546365914787,
+          "balanced_accuracy_defined": true,
+          "classes_present_in_y_true": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": 0.7142857142857143,
+              "recall": 0.8571428571428571,
+              "f1": 0.7792207792207793,
+              "support": 35
+            },
+            "out_of_scope": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "fallback": {
+              "precision": 0.5833333333333334,
+              "recall": 0.3684210526315789,
+              "f1": 0.4516129032258065,
+              "support": 19
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                30,
+                0,
+                5
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                12,
+                0,
+                7
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 5,
+            "fallback_predicted_allow": 12
+          }
+        },
+        "user_history": {
+          "record_count": 55,
+          "accuracy": 0.7090909090909091,
+          "macro_f1": 0.7710651828298887,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.7710651828298887,
+          "balanced_accuracy": 0.7674185463659149,
+          "balanced_accuracy_defined": true,
+          "classes_present_in_y_true": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": 0.7435897435897436,
+              "recall": 0.8285714285714286,
+              "f1": 0.7837837837837838,
+              "support": 35
+            },
+            "out_of_scope": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "fallback": {
+              "precision": 0.6,
+              "recall": 0.47368421052631576,
+              "f1": 0.5294117647058824,
+              "support": 19
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                29,
+                0,
+                6
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                10,
+                0,
+                9
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 6,
+            "fallback_predicted_allow": 10
+          }
+        }
+      },
+      "note": "Descriptive validation slice; labels remain unreviewed."
+    },
+    "history_absent": {
+      "record_count": 83,
+      "metrics": {
+        "query_only": {
+          "record_count": 83,
+          "accuracy": 0.891566265060241,
+          "macro_f1": 0.824167946748592,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.824167946748592,
+          "balanced_accuracy": 0.7996794871794872,
+          "balanced_accuracy_defined": true,
+          "classes_present_in_y_true": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": 0.8260869565217391,
+              "recall": 1.0,
+              "f1": 0.9047619047619047,
+              "support": 38
+            },
+            "out_of_scope": {
+              "precision": 1.0,
+              "recall": 0.9375,
+              "f1": 0.967741935483871,
+              "support": 32
+            },
+            "fallback": {
+              "precision": 0.8571428571428571,
+              "recall": 0.46153846153846156,
+              "f1": 0.6,
+              "support": 13
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                38,
+                0,
+                0
+              ],
+              [
+                1,
+                30,
+                1
+              ],
+              [
+                7,
+                0,
+                6
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 1,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 7
+          }
+        },
+        "full_history": {
+          "record_count": 83,
+          "accuracy": 0.9397590361445783,
+          "macro_f1": 0.9170250896057347,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.9170250896057347,
+          "balanced_accuracy": 0.9022435897435898,
+          "balanced_accuracy_defined": true,
+          "classes_present_in_y_true": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": 0.9047619047619048,
+              "recall": 1.0,
+              "f1": 0.9500000000000001,
+              "support": 38
+            },
+            "out_of_scope": {
+              "precision": 1.0,
+              "recall": 0.9375,
+              "f1": 0.967741935483871,
+              "support": 32
+            },
+            "fallback": {
+              "precision": 0.9090909090909091,
+              "recall": 0.7692307692307693,
+              "f1": 0.8333333333333333,
+              "support": 13
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                38,
+                0,
+                0
+              ],
+              [
+                1,
+                30,
+                1
+              ],
+              [
+                3,
+                0,
+                10
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 1,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 3
+          }
+        },
+        "user_history": {
+          "record_count": 83,
+          "accuracy": 0.9397590361445783,
+          "macro_f1": 0.9170250896057347,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.9170250896057347,
+          "balanced_accuracy": 0.9022435897435898,
+          "balanced_accuracy_defined": true,
+          "classes_present_in_y_true": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": 0.9047619047619048,
+              "recall": 1.0,
+              "f1": 0.9500000000000001,
+              "support": 38
+            },
+            "out_of_scope": {
+              "precision": 1.0,
+              "recall": 0.9375,
+              "f1": 0.967741935483871,
+              "support": 32
+            },
+            "fallback": {
+              "precision": 0.9090909090909091,
+              "recall": 0.7692307692307693,
+              "f1": 0.8333333333333333,
+              "support": 13
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                38,
+                0,
+                0
+              ],
+              [
+                1,
+                30,
+                1
+              ],
+              [
+                3,
+                0,
+                10
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 1,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 3
+          }
+        }
+      },
+      "note": "Descriptive validation slice; labels remain unreviewed."
+    },
+    "context_dependency_follow_up": {
+      "record_count": 54,
+      "metrics": {
+        "query_only": {
+          "record_count": 54,
+          "accuracy": 0.6111111111111112,
+          "macro_f1": 0.6250101899404908,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.6250101899404908,
+          "balanced_accuracy": 0.755026455026455,
+          "balanced_accuracy_defined": true,
+          "classes_present_in_y_true": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": 0.8260869565217391,
+              "recall": 0.5428571428571428,
+              "f1": 0.6551724137931034,
+              "support": 35
+            },
+            "out_of_scope": {
+              "precision": 0.5,
+              "recall": 1.0,
+              "f1": 0.6666666666666666,
+              "support": 1
+            },
+            "fallback": {
+              "precision": 0.4482758620689655,
+              "recall": 0.7222222222222222,
+              "f1": 0.5531914893617021,
+              "support": 18
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                19,
+                0,
+                16
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                4,
+                1,
+                13
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 16,
+            "fallback_predicted_allow": 4
+          }
+        },
+        "full_history": {
+          "record_count": 54,
+          "accuracy": 0.6851851851851852,
+          "macro_f1": 0.7310046275563518,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.7310046275563518,
+          "balanced_accuracy": 0.7301587301587302,
+          "balanced_accuracy_defined": true,
+          "classes_present_in_y_true": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": 0.7142857142857143,
+              "recall": 0.8571428571428571,
+              "f1": 0.7792207792207793,
+              "support": 35
+            },
+            "out_of_scope": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "fallback": {
+              "precision": 0.5454545454545454,
+              "recall": 0.3333333333333333,
+              "f1": 0.41379310344827586,
+              "support": 18
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                30,
+                0,
+                5
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                12,
+                0,
+                6
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 5,
+            "fallback_predicted_allow": 12
+          }
+        },
+        "user_history": {
+          "record_count": 54,
+          "accuracy": 0.7037037037037037,
+          "macro_f1": 0.7612612612612613,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.7612612612612613,
+          "balanced_accuracy": 0.7576719576719576,
+          "balanced_accuracy_defined": true,
+          "classes_present_in_y_true": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": 0.7435897435897436,
+              "recall": 0.8285714285714286,
+              "f1": 0.7837837837837838,
+              "support": 35
+            },
+            "out_of_scope": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "fallback": {
+              "precision": 0.5714285714285714,
+              "recall": 0.4444444444444444,
+              "f1": 0.5,
+              "support": 18
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                29,
+                0,
+                6
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                10,
+                0,
+                8
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 6,
+            "fallback_predicted_allow": 10
+          }
+        }
+      },
+      "note": "Descriptive validation slice; labels remain unreviewed."
+    },
+    "context_dependency_independent": {
+      "record_count": 83,
+      "metrics": {
+        "query_only": {
+          "record_count": 83,
+          "accuracy": 0.891566265060241,
+          "macro_f1": 0.824167946748592,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.824167946748592,
+          "balanced_accuracy": 0.7996794871794872,
+          "balanced_accuracy_defined": true,
+          "classes_present_in_y_true": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": 0.8260869565217391,
+              "recall": 1.0,
+              "f1": 0.9047619047619047,
+              "support": 38
+            },
+            "out_of_scope": {
+              "precision": 1.0,
+              "recall": 0.9375,
+              "f1": 0.967741935483871,
+              "support": 32
+            },
+            "fallback": {
+              "precision": 0.8571428571428571,
+              "recall": 0.46153846153846156,
+              "f1": 0.6,
+              "support": 13
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                38,
+                0,
+                0
+              ],
+              [
+                1,
+                30,
+                1
+              ],
+              [
+                7,
+                0,
+                6
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 1,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 7
+          }
+        },
+        "full_history": {
+          "record_count": 83,
+          "accuracy": 0.9397590361445783,
+          "macro_f1": 0.9170250896057347,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.9170250896057347,
+          "balanced_accuracy": 0.9022435897435898,
+          "balanced_accuracy_defined": true,
+          "classes_present_in_y_true": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": 0.9047619047619048,
+              "recall": 1.0,
+              "f1": 0.9500000000000001,
+              "support": 38
+            },
+            "out_of_scope": {
+              "precision": 1.0,
+              "recall": 0.9375,
+              "f1": 0.967741935483871,
+              "support": 32
+            },
+            "fallback": {
+              "precision": 0.9090909090909091,
+              "recall": 0.7692307692307693,
+              "f1": 0.8333333333333333,
+              "support": 13
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                38,
+                0,
+                0
+              ],
+              [
+                1,
+                30,
+                1
+              ],
+              [
+                3,
+                0,
+                10
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 1,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 3
+          }
+        },
+        "user_history": {
+          "record_count": 83,
+          "accuracy": 0.9397590361445783,
+          "macro_f1": 0.9170250896057347,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.9170250896057347,
+          "balanced_accuracy": 0.9022435897435898,
+          "balanced_accuracy_defined": true,
+          "classes_present_in_y_true": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": 0.9047619047619048,
+              "recall": 1.0,
+              "f1": 0.9500000000000001,
+              "support": 38
+            },
+            "out_of_scope": {
+              "precision": 1.0,
+              "recall": 0.9375,
+              "f1": 0.967741935483871,
+              "support": 32
+            },
+            "fallback": {
+              "precision": 0.9090909090909091,
+              "recall": 0.7692307692307693,
+              "f1": 0.8333333333333333,
+              "support": 13
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                38,
+                0,
+                0
+              ],
+              [
+                1,
+                30,
+                1
+              ],
+              [
+                3,
+                0,
+                10
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 1,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 3
+          }
+        }
+      },
+      "note": "Descriptive validation slice; labels remain unreviewed."
+    },
+    "context_dependency_unclear": {
+      "record_count": 1,
+      "metrics": {
+        "query_only": {
+          "record_count": 1,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.3333333333333333,
+          "balanced_accuracy": null,
+          "balanced_accuracy_defined": false,
+          "classes_present_in_y_true": [
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "out_of_scope": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "fallback": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 0
+          }
+        },
+        "full_history": {
+          "record_count": 1,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.3333333333333333,
+          "balanced_accuracy": null,
+          "balanced_accuracy_defined": false,
+          "classes_present_in_y_true": [
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "out_of_scope": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "fallback": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 0
+          }
+        },
+        "user_history": {
+          "record_count": 1,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.3333333333333333,
+          "balanced_accuracy": null,
+          "balanced_accuracy_defined": false,
+          "classes_present_in_y_true": [
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "out_of_scope": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "fallback": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 0
+          }
+        }
+      },
+      "note": "Descriptive only; fewer than five validation records."
+    },
+    "healthcare_technology_proxy_HP02_HP03_HP04_HP06_HP07_HP08": {
+      "record_count": 0,
+      "metrics": null,
+      "note": "No matching validation examples; slice retained for transparency."
+    },
+    "generic_programming_proxy_OS01": {
+      "record_count": 10,
+      "metrics": {
+        "query_only": {
+          "record_count": 10,
+          "accuracy": 0.9,
+          "macro_f1": 0.9473684210526316,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.31578947368421056,
+          "balanced_accuracy": null,
+          "balanced_accuracy_defined": false,
+          "classes_present_in_y_true": [
+            "out_of_scope"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "out_of_scope": {
+              "precision": 1.0,
+              "recall": 0.9,
+              "f1": 0.9473684210526316,
+              "support": 10
+            },
+            "fallback": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                9,
+                1
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 0
+          }
+        },
+        "full_history": {
+          "record_count": 10,
+          "accuracy": 0.9,
+          "macro_f1": 0.9473684210526316,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.31578947368421056,
+          "balanced_accuracy": null,
+          "balanced_accuracy_defined": false,
+          "classes_present_in_y_true": [
+            "out_of_scope"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "out_of_scope": {
+              "precision": 1.0,
+              "recall": 0.9,
+              "f1": 0.9473684210526316,
+              "support": 10
+            },
+            "fallback": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                9,
+                1
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 0
+          }
+        },
+        "user_history": {
+          "record_count": 10,
+          "accuracy": 0.9,
+          "macro_f1": 0.9473684210526316,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.31578947368421056,
+          "balanced_accuracy": null,
+          "balanced_accuracy_defined": false,
+          "classes_present_in_y_true": [
+            "out_of_scope"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "out_of_scope": {
+              "precision": 1.0,
+              "recall": 0.9,
+              "f1": 0.9473684210526316,
+              "support": 10
+            },
+            "fallback": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                9,
+                1
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 0
+          }
+        }
+      },
+      "note": "Descriptive validation slice; labels remain unreviewed."
+    },
+    "tag_context_required": {
+      "record_count": 55,
+      "metrics": {
+        "query_only": {
+          "record_count": 55,
+          "accuracy": 0.6181818181818182,
+          "macro_f1": 0.6310892172961139,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.6310892172961139,
+          "balanced_accuracy": 0.7598997493734335,
+          "balanced_accuracy_defined": true,
+          "classes_present_in_y_true": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": 0.8260869565217391,
+              "recall": 0.5428571428571428,
+              "f1": 0.6551724137931034,
+              "support": 35
+            },
+            "out_of_scope": {
+              "precision": 0.5,
+              "recall": 1.0,
+              "f1": 0.6666666666666666,
+              "support": 1
+            },
+            "fallback": {
+              "precision": 0.4666666666666667,
+              "recall": 0.7368421052631579,
+              "f1": 0.5714285714285714,
+              "support": 19
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                19,
+                0,
+                16
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                4,
+                1,
+                14
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 16,
+            "fallback_predicted_allow": 4
+          }
+        },
+        "full_history": {
+          "record_count": 55,
+          "accuracy": 0.6909090909090909,
+          "macro_f1": 0.7436112274821953,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.7436112274821953,
+          "balanced_accuracy": 0.7418546365914787,
+          "balanced_accuracy_defined": true,
+          "classes_present_in_y_true": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": 0.7142857142857143,
+              "recall": 0.8571428571428571,
+              "f1": 0.7792207792207793,
+              "support": 35
+            },
+            "out_of_scope": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "fallback": {
+              "precision": 0.5833333333333334,
+              "recall": 0.3684210526315789,
+              "f1": 0.4516129032258065,
+              "support": 19
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                30,
+                0,
+                5
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                12,
+                0,
+                7
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 5,
+            "fallback_predicted_allow": 12
+          }
+        },
+        "user_history": {
+          "record_count": 55,
+          "accuracy": 0.7090909090909091,
+          "macro_f1": 0.7710651828298887,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.7710651828298887,
+          "balanced_accuracy": 0.7674185463659149,
+          "balanced_accuracy_defined": true,
+          "classes_present_in_y_true": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": 0.7435897435897436,
+              "recall": 0.8285714285714286,
+              "f1": 0.7837837837837838,
+              "support": 35
+            },
+            "out_of_scope": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "fallback": {
+              "precision": 0.6,
+              "recall": 0.47368421052631576,
+              "f1": 0.5294117647058824,
+              "support": 19
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                29,
+                0,
+                6
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                10,
+                0,
+                9
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 6,
+            "fallback_predicted_allow": 10
+          }
+        }
+      },
+      "note": "Descriptive validation slice; labels remain unreviewed."
+    },
+    "tag_missing_referent": {
+      "record_count": 5,
+      "metrics": {
+        "query_only": {
+          "record_count": 5,
+          "accuracy": 0.8,
+          "macro_f1": 0.4444444444444445,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.29629629629629634,
+          "balanced_accuracy": 0.5,
+          "balanced_accuracy_defined": true,
+          "classes_present_in_y_true": [
+            "allow",
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "out_of_scope": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "fallback": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "f1": 0.888888888888889,
+              "support": 4
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                4
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 1,
+            "fallback_predicted_allow": 0
+          }
+        },
+        "full_history": {
+          "record_count": 5,
+          "accuracy": 0.6,
+          "macro_f1": 0.5833333333333333,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.38888888888888884,
+          "balanced_accuracy": 0.75,
+          "balanced_accuracy_defined": true,
+          "classes_present_in_y_true": [
+            "allow",
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "f1": 0.5,
+              "support": 1
+            },
+            "out_of_scope": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "fallback": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6666666666666666,
+              "support": 4
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                2
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 2
+          }
+        },
+        "user_history": {
+          "record_count": 5,
+          "accuracy": 0.6,
+          "macro_f1": 0.5833333333333333,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.38888888888888884,
+          "balanced_accuracy": 0.75,
+          "balanced_accuracy_defined": true,
+          "classes_present_in_y_true": [
+            "allow",
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "f1": 0.5,
+              "support": 1
+            },
+            "out_of_scope": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "fallback": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6666666666666666,
+              "support": 4
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                2
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 2
+          }
+        }
+      },
+      "note": "Descriptive validation slice; labels remain unreviewed."
+    },
+    "tag_topic_switch": {
+      "record_count": 0,
+      "metrics": null,
+      "note": "No matching validation examples; slice retained for transparency."
+    },
+    "tag_stale_context": {
+      "record_count": 0,
+      "metrics": null,
+      "note": "No matching validation examples; slice retained for transparency."
+    },
+    "tag_context_available_but_irrelevant": {
+      "record_count": 0,
+      "metrics": null,
+      "note": "No matching validation examples; slice retained for transparency."
+    },
+    "tag_conflicting_context": {
+      "record_count": 3,
+      "metrics": {
+        "query_only": {
+          "record_count": 3,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.3333333333333333,
+          "balanced_accuracy": null,
+          "balanced_accuracy_defined": false,
+          "classes_present_in_y_true": [
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "out_of_scope": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "fallback": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 3
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                3
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 0
+          }
+        },
+        "full_history": {
+          "record_count": 3,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.3333333333333333,
+          "balanced_accuracy": null,
+          "balanced_accuracy_defined": false,
+          "classes_present_in_y_true": [
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "out_of_scope": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "fallback": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 3
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                3
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 0
+          }
+        },
+        "user_history": {
+          "record_count": 3,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.3333333333333333,
+          "balanced_accuracy": null,
+          "balanced_accuracy_defined": false,
+          "classes_present_in_y_true": [
+            "fallback"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "out_of_scope": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "fallback": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 3
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                3
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 0
+          }
+        }
+      },
+      "note": "Descriptive only; fewer than five validation records."
+    },
+    "tag_domain_shift": {
+      "record_count": 1,
+      "metrics": {
+        "query_only": {
+          "record_count": 1,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.3333333333333333,
+          "balanced_accuracy": null,
+          "balanced_accuracy_defined": false,
+          "classes_present_in_y_true": [
+            "out_of_scope"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "out_of_scope": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "fallback": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 0
+          }
+        },
+        "full_history": {
+          "record_count": 1,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.3333333333333333,
+          "balanced_accuracy": null,
+          "balanced_accuracy_defined": false,
+          "classes_present_in_y_true": [
+            "out_of_scope"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "out_of_scope": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "fallback": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 0
+          }
+        },
+        "user_history": {
+          "record_count": 1,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "macro_f1_scope": "classes_present_in_y_true",
+          "macro_f1_all_classes": 0.3333333333333333,
+          "balanced_accuracy": null,
+          "balanced_accuracy_defined": false,
+          "classes_present_in_y_true": [
+            "out_of_scope"
+          ],
+          "per_class": {
+            "allow": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "out_of_scope": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "fallback": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "confusion_matrix": {
+            "labels_order": [
+              "allow",
+              "out_of_scope",
+              "fallback"
+            ],
+            "rows_actual_columns_predicted": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "allow_boundary_errors": {
+            "false_acceptance_out_of_scope_predicted_allow": 0,
+            "false_rejection_allow_predicted_out_of_scope": 0,
+            "allow_predicted_fallback": 0,
+            "fallback_predicted_allow": 0
+          }
+        }
+      },
+      "note": "Descriptive only; fewer than five validation records."
+    }
+  },
+  "assistant_history_review": {
+    "candidate_count": 1,
+    "file": "reports\\baselines\\phase3_assistant_history_review_v0.2.csv",
+    "meaning": "Cases where full-history prediction matches the synthetic label but user-only history does not; manual inspection candidates only, not proof of leakage."
+  },
+  "artifacts": {
+    "validation_predictions": "reports\\baselines\\phase3_validation_predictions_v0.2.csv",
+    "assistant_history_review": "reports\\baselines\\phase3_assistant_history_review_v0.2.csv",
+    "models": [
+      "models/phase3_minilm_query_only_v0.2.joblib",
+      "models/phase3_minilm_full_history_v0.2.joblib",
+      "models/phase3_minilm_user_history_v0.2.joblib"
+    ]
+  },
+  "limitations": [
+    "All labels remain unreviewed synthetic annotations; metrics measure agreement with those labels only.",
+    "No safety_handling model was trained or evaluated; no safety performance claim is made.",
+    "The grouping map is provisional and has not received human semantic review.",
+    "The locked test partition was not evaluated or used for model selection.",
+    "The validation-leading variant is exploratory and is not a production model selection.",
+    "Full-history improvements may reflect assistant-message leakage; inspect the manual-review candidate file.",
+    "The dataset does not identify classifier-generated assistant messages separately from ordinary assistant messages.",
+    "When a validation record has no history, all three formatters produce the same query block; differing predictions can still arise because each context mode has its own classifier trained on different training embeddings.",
+    "Healthcare-technology and generic-programming slices are metadata-based proxies, not independently reviewed challenge sets."
+  ]
+}

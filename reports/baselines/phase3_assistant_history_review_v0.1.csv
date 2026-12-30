@@ -1,0 +1,2 @@
+﻿record_id,actual,query_only_predicted,full_history_predicted,user_history_predicted,assistant_messages_for_manual_inspection,interpretation
+B002_SYN_0252,allow,fallback,allow,fallback,You described left-knee discomfort.,"Potential assistant-history advantage; inspect for label leakage, not proof of leakage."

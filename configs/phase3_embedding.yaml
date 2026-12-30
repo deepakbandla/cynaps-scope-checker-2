@@ -1,0 +1,37 @@
+phase: 3
+experiment: frozen_minilm_context_ablation
+status: exploratory_unreviewed_synthetic_labels
+model:
+  repository: sentence-transformers/all-MiniLM-L6-v2
+  revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+  max_seq_length: 256
+  device: cpu
+  normalize_embeddings: true
+  batch_size: 32
+  trainable: false
+context:
+  max_history_messages: 8
+  modes:
+    - query_only
+    - full_history
+    - user_history
+classifier:
+  type: sklearn.linear_model.LogisticRegression
+  C: 1.0
+  max_iter: 2000
+  solver: lbfgs
+  class_weight: null
+random_seed: 20261229
+labels:
+  target: expected_action
+  classes:
+    - allow
+    - out_of_scope
+    - fallback
+  excluded:
+    - safety_handling
+splits:
+  train: train
+  validation: validation
+  locked_test: locked_test
+  use_locked_test: false
