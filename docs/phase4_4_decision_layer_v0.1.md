@@ -1,4 +1,4 @@
-# Phase 4.4 — Experimental Abstention Gate and Policy Adapter
+﻿# Phase 4.4 - Experimental Abstention Gate and Policy Adapter
 
 **Version:** 0.1  
 **Status:** EXPERIMENTAL / PROVISIONAL  
@@ -24,7 +24,13 @@ The candidate pair `top_class_score >= 0.75` and `top_two_margin >= 0.45` was in
 | `full_history` | 43.5% | 91.7% | 5 |
 | `user_history` | 43.5% | 96.7% | 2 |
 
-These figures are descriptive and exploratory only. They are not independent evaluation results. The modes contain predictions for the same records and must not be pooled as independent observations. The synthetic labels are pending review and are not authoritative policy truth.
+These figures are descriptive and exploratory only. They are not independent evaluation results.
+
+**Supersession note:** The accepted-coverage figures in this earlier report
+use an earlier calculation and should not be treated as the definitive
+selective-risk/coverage measurements. Phase 4.6 provides the reproducible
+evaluation with explicitly defined coverage, selective risk, model fallbacks,
+and gate abstentions. Refer to Phase 4.6 for the consistent measurements. The modes contain predictions for the same records and must not be pooled as independent observations. The synthetic labels are pending review and are not authoritative policy truth.
 
 The results also show that the same candidate thresholds behave differently by context mode. In particular, accepted incorrect `allow` predictions remain in `full_history` and `user_history`. Therefore, the candidate values are configuration examples, not a claim that the gate reliably detects incorrect predictions.
 

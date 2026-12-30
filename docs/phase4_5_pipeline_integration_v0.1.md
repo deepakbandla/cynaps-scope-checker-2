@@ -1,6 +1,6 @@
-# Phase 4.5 — Local Decision Pipeline Integration
+﻿# Phase 4.5 - Local Decision Pipeline Integration
 
-Status: implementation candidate; requires repository-side test verification.
+Status: implementation verified; full repository test suite and real-model smoke test passed.
 
 ## Integrated flow
 
