@@ -173,10 +173,12 @@ def audit_dataset(dataset_path: Path, manifest_path: Path | None = None) -> dict
 
     schema_errors: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
+    usable = []
     duplicate_ids: list[str] = []
     for index, record in enumerate(records, start=1):
         try:
             validate_record(record)
+            usable.append(record)
         except (RecordValidationError, KeyError, TypeError) as exc:
             schema_errors.append({"record_number": index, "record_id": record.get("id"), "error": str(exc)})
         record_id = record.get("id")
@@ -184,17 +186,6 @@ def audit_dataset(dataset_path: Path, manifest_path: Path | None = None) -> dict
             if record_id in seen_ids:
                 duplicate_ids.append(record_id)
             seen_ids.add(record_id)
-
-    # All descriptive checks below operate on structurally usable records.
-    usable = [
-        record for record in records
-        if isinstance(record.get("input"), dict)
-        and isinstance(record.get("labels"), dict)
-        and isinstance(record.get("metadata"), dict)
-        and isinstance(record.get("id"), str)
-        and isinstance(record["input"].get("query"), str)
-        and isinstance(record["input"].get("conversation_history"), list)
-    ]
 
     action_counts = _distribution(usable, lambda r: r["labels"].get("expected_action", "<missing>"))
     scenario_counts = _distribution(usable, lambda r: r["metadata"].get("scenario_group", "<missing>"))

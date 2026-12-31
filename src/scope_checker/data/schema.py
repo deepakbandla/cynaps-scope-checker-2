@@ -81,18 +81,18 @@ def validate_record(record: Mapping[str, Any]) -> None:
     for index, message in enumerate(history):
         message = _require_mapping(message, f"input.conversation_history[{index}]")
         _require_exact_keys(message, {"role", "content"}, f"history[{index}]")
-        if message["role"] not in {"user", "assistant", "system"}:
+        if not isinstance(message["role"], str) or message["role"] not in {"user", "assistant", "system"}:
             raise RecordValidationError(
                 f"history[{index}].role must be user, assistant, or system"
             )
-        if not isinstance(message["content"], str):
-            raise RecordValidationError(f"history[{index}].content must be a string")
+        if not isinstance(message["content"], str) or not message["content"].strip():
+            raise RecordValidationError(f"history[{index}].content must be a non-empty string")
 
     labels = _require_mapping(record["labels"], "labels")
     _require_exact_keys(labels, EXPECTED_LABEL_KEYS, "labels")
     for dimension, allowed_values in LABEL_VALUES.items():
         value = labels[dimension]
-        if value not in allowed_values:
+        if not isinstance(value, str) or value not in allowed_values:
             raise RecordValidationError(
                 f"labels.{dimension} has unsupported value {value!r}; "
                 f"expected one of {sorted(allowed_values)}"
