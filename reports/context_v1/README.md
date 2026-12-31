@@ -18,6 +18,10 @@ Paired bootstrap over 33 validation groups, 10,000 draws with that seed, omitted
 
 The three synthetic probes in scripts/compare_context.py are development diagnostics. The football question after clinic history changed from allow to fallback for both candidates. MiniLM still distinguishes it from the standalone question, which gets out_of_scope. BGE returned fallback for all three probes. Both candidates returned fallback on the clinic/pharmacy follow-up. Neither solves context relevance. Collect reviewed contrast pairs before promotion. No calibrated scores, operating thresholds or safety handling inferred.
 
+## Demo safeguards
+
+The demo checks the recorded encoder revision, dataset, split, seed, label status and training-fold winner before loading the model. These consistency checks assume a trusted checkout. It skips validation and locked examples before JSON decoding. Of 711 training rows, 639 are eligible after safety exclusions. Each input line is limited to 32,768 bytes excluding the line ending. Oversized requests return one error and the next line can still be processed.
+
 ## Reproduce
 
 Use the editable Python 3.11 environment in the [README](../../README.md). The [BGE model card](https://huggingface.co/BAAI/bge-base-en-v1.5) documents the larger encoder. The pinned BGE safetensors file was verified locally against SHA-256 c7c1988aae201f80cf91a5dbbd5866409503b89dcaba877ca6dba7dd0a5167d7 (438 MB vs MiniLM 91 MB). Use a trusted cache. Each JSON records the encoder revision and data and split digests. No weights are uploaded. The Phase 4 latency measurements do not cover these new classifiers.

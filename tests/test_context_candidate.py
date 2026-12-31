@@ -75,3 +75,35 @@ def test_demo_never_authorizes_allow():
     assert response["routing_action"] == "fallback" and not response["accepted"]
     invalid = classify_line(AlwaysAllow(), b'{"query":"secret","label":"allow"}')
     assert invalid["error"] == "invalid_input" and "secret" not in str(invalid)
+
+
+def test_demo_uses_only_the_training_cohort(monkeypatch):
+    from scripts.demo_context import training_rows
+    train, _ = rows()
+    expected = {r["record_id"] for r in train}
+    decode = json.loads
+
+    def guard(line):
+        row = decode(line)
+        assert row["id"] in expected or row["labels"]["expected_action"] == "safety_handling"
+        return row
+
+    monkeypatch.setattr(json, "loads", guard)
+    assert [r["query"] for r in training_rows()] == [r["query"] for r in train]
+
+
+def test_demo_rejects_metadata_and_selection_drift():
+    from scripts.demo_context import selected_head
+    report = json.loads((ROOT / "mini.json").read_text(encoding="utf8"))
+    assert selected_head("mini", report) == "dual_rbf"
+    for change in (dict(split="wrong"), dict(selected="query_reference"), dict(encoder=[])):
+        with pytest.raises(ValueError):
+            selected_head("mini", report | change)
+
+
+def test_demo_recovers_after_oversized_line():
+    from io import BytesIO
+    from scripts.demo_context import bounded_lines, MAX_BYTES
+    valid = b'{"query":"ok"}'
+    stream = BytesIO(b"x" * (3 * MAX_BYTES) + valid + b"\n" + valid + b"\r\n")
+    assert list(bounded_lines(stream)) == [b"", valid]
