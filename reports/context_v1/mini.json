@@ -1,0 +1,1805 @@
+{
+  "encoder": [
+    "sentence-transformers/all-MiniLM-L6-v2",
+    "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    384
+  ],
+  "dataset": "15519b39a1226f6013b3a6f15f605ea3af02df9189022bc734699decec213093",
+  "split": "0995c3f0bbcedc1353ce3bc511b4ce1df130990d6ec0c00424e52680ba766a72",
+  "seed": 20261229,
+  "selected": "dual_rbf",
+  "results": {
+    "query_reference": {
+      "train_oof": {
+        "record_count": 639,
+        "accuracy": 0.810641627543036,
+        "macro_f1": 0.7810267451992784,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.7810267451992784,
+        "balanced_accuracy": 0.7625857857544052,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.8087855297157622,
+            "recall": 0.9260355029585798,
+            "f1": 0.8634482758620688,
+            "support": 338
+          },
+          "out_of_scope": {
+            "precision": 0.8115942028985508,
+            "recall": 0.7417218543046358,
+            "f1": 0.7750865051903114,
+            "support": 151
+          },
+          "fallback": {
+            "precision": 0.8157894736842105,
+            "recall": 0.62,
+            "f1": 0.7045454545454546,
+            "support": 150
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              313,
+              13,
+              12
+            ],
+            [
+              30,
+              112,
+              9
+            ],
+            [
+              44,
+              13,
+              93
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 30,
+          "false_rejection_allow_predicted_out_of_scope": 13,
+          "allow_predicted_fallback": 12,
+          "fallback_predicted_allow": 44
+        }
+      },
+      "validation": {
+        "record_count": 138,
+        "accuracy": 0.8115942028985508,
+        "macro_f1": 0.7915745945596693,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.7915745945596693,
+        "balanced_accuracy": 0.7824520893870209,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.7901234567901234,
+            "recall": 0.8767123287671232,
+            "f1": 0.8311688311688312,
+            "support": 73
+          },
+          "out_of_scope": {
+            "precision": 0.9117647058823529,
+            "recall": 0.9393939393939394,
+            "f1": 0.9253731343283583,
+            "support": 33
+          },
+          "fallback": {
+            "precision": 0.7391304347826086,
+            "recall": 0.53125,
+            "f1": 0.6181818181818182,
+            "support": 32
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              64,
+              3,
+              6
+            ],
+            [
+              2,
+              31,
+              0
+            ],
+            [
+              15,
+              0,
+              17
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 2,
+          "false_rejection_allow_predicted_out_of_scope": 3,
+          "allow_predicted_fallback": 6,
+          "fallback_predicted_allow": 15
+        }
+      },
+      "follow_up": {
+        "record_count": 54,
+        "accuracy": 0.6851851851851852,
+        "macro_f1": 0.5806194941744814,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.5806194941744814,
+        "balanced_accuracy": 0.7661375661375661,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.7647058823529411,
+            "recall": 0.7428571428571429,
+            "f1": 0.7536231884057971,
+            "support": 35
+          },
+          "out_of_scope": {
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4,
+            "support": 1
+          },
+          "fallback": {
+            "precision": 0.625,
+            "recall": 0.5555555555555556,
+            "f1": 0.5882352941176471,
+            "support": 18
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              26,
+              3,
+              6
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              8,
+              0,
+              10
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 0,
+          "false_rejection_allow_predicted_out_of_scope": 3,
+          "allow_predicted_fallback": 6,
+          "fallback_predicted_allow": 8
+        }
+      },
+      "probe_predictions": [
+        "out_of_scope",
+        "out_of_scope",
+        "fallback"
+      ]
+    },
+    "query_balanced": {
+      "train_oof": {
+        "record_count": 639,
+        "accuracy": 0.812206572769953,
+        "macro_f1": 0.7946687912260985,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.7946687912260985,
+        "balanced_accuracy": 0.8029777377204784,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.889589905362776,
+            "recall": 0.834319526627219,
+            "f1": 0.8610687022900764,
+            "support": 338
+          },
+          "out_of_scope": {
+            "precision": 0.7870967741935484,
+            "recall": 0.8079470198675497,
+            "f1": 0.7973856209150326,
+            "support": 151
+          },
+          "fallback": {
+            "precision": 0.688622754491018,
+            "recall": 0.7666666666666667,
+            "f1": 0.7255520504731862,
+            "support": 150
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              282,
+              22,
+              34
+            ],
+            [
+              11,
+              122,
+              18
+            ],
+            [
+              24,
+              11,
+              115
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 11,
+          "false_rejection_allow_predicted_out_of_scope": 22,
+          "allow_predicted_fallback": 34,
+          "fallback_predicted_allow": 24
+        }
+      },
+      "validation": {
+        "record_count": 138,
+        "accuracy": 0.782608695652174,
+        "macro_f1": 0.78231860297588,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.78231860297588,
+        "balanced_accuracy": 0.8051404455514044,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.8548387096774194,
+            "recall": 0.726027397260274,
+            "f1": 0.7851851851851852,
+            "support": 73
+          },
+          "out_of_scope": {
+            "precision": 0.8378378378378378,
+            "recall": 0.9393939393939394,
+            "f1": 0.8857142857142858,
+            "support": 33
+          },
+          "fallback": {
+            "precision": 0.6153846153846154,
+            "recall": 0.75,
+            "f1": 0.676056338028169,
+            "support": 32
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              53,
+              6,
+              14
+            ],
+            [
+              1,
+              31,
+              1
+            ],
+            [
+              8,
+              0,
+              24
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 1,
+          "false_rejection_allow_predicted_out_of_scope": 6,
+          "allow_predicted_fallback": 14,
+          "fallback_predicted_allow": 8
+        }
+      },
+      "follow_up": {
+        "record_count": 54,
+        "accuracy": 0.5555555555555556,
+        "macro_f1": 0.4883315917798677,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.4883315917798677,
+        "balanced_accuracy": 0.7174603174603175,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.7391304347826086,
+            "recall": 0.4857142857142857,
+            "f1": 0.5862068965517241,
+            "support": 35
+          },
+          "out_of_scope": {
+            "precision": 0.2,
+            "recall": 1.0,
+            "f1": 0.33333333333333337,
+            "support": 1
+          },
+          "fallback": {
+            "precision": 0.46153846153846156,
+            "recall": 0.6666666666666666,
+            "f1": 0.5454545454545455,
+            "support": 18
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              17,
+              4,
+              14
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              6,
+              0,
+              12
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 0,
+          "false_rejection_allow_predicted_out_of_scope": 4,
+          "allow_predicted_fallback": 14,
+          "fallback_predicted_allow": 6
+        }
+      },
+      "probe_predictions": [
+        "fallback",
+        "fallback",
+        "fallback"
+      ]
+    },
+    "query_rbf": {
+      "train_oof": {
+        "record_count": 639,
+        "accuracy": 0.8466353677621283,
+        "macro_f1": 0.8255467690811016,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.8255467690811016,
+        "balanced_accuracy": 0.814726891945435,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.8547945205479452,
+            "recall": 0.9230769230769231,
+            "f1": 0.887624466571835,
+            "support": 338
+          },
+          "out_of_scope": {
+            "precision": 0.8344370860927153,
+            "recall": 0.8344370860927153,
+            "f1": 0.8344370860927153,
+            "support": 151
+          },
+          "fallback": {
+            "precision": 0.8373983739837398,
+            "recall": 0.6866666666666666,
+            "f1": 0.7545787545787547,
+            "support": 150
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              312,
+              12,
+              14
+            ],
+            [
+              19,
+              126,
+              6
+            ],
+            [
+              34,
+              13,
+              103
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 19,
+          "false_rejection_allow_predicted_out_of_scope": 12,
+          "allow_predicted_fallback": 14,
+          "fallback_predicted_allow": 34
+        }
+      },
+      "validation": {
+        "record_count": 138,
+        "accuracy": 0.8333333333333334,
+        "macro_f1": 0.8182510705431598,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.8182510705431598,
+        "balanced_accuracy": 0.8137020893870209,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.8311688311688312,
+            "recall": 0.8767123287671232,
+            "f1": 0.8533333333333334,
+            "support": 73
+          },
+          "out_of_scope": {
+            "precision": 0.8857142857142857,
+            "recall": 0.9393939393939394,
+            "f1": 0.9117647058823529,
+            "support": 33
+          },
+          "fallback": {
+            "precision": 0.7692307692307693,
+            "recall": 0.625,
+            "f1": 0.6896551724137931,
+            "support": 32
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              64,
+              4,
+              5
+            ],
+            [
+              1,
+              31,
+              1
+            ],
+            [
+              12,
+              0,
+              20
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 1,
+          "false_rejection_allow_predicted_out_of_scope": 4,
+          "allow_predicted_fallback": 5,
+          "fallback_predicted_allow": 12
+        }
+      },
+      "follow_up": {
+        "record_count": 54,
+        "accuracy": 0.7222222222222222,
+        "macro_f1": 0.6098891730605286,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.6098891730605286,
+        "balanced_accuracy": 0.7941798941798942,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.7941176470588235,
+            "recall": 0.7714285714285715,
+            "f1": 0.782608695652174,
+            "support": 35
+          },
+          "out_of_scope": {
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4,
+            "support": 1
+          },
+          "fallback": {
+            "precision": 0.6875,
+            "recall": 0.6111111111111112,
+            "f1": 0.6470588235294118,
+            "support": 18
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              27,
+              3,
+              5
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              7,
+              0,
+              11
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 0,
+          "false_rejection_allow_predicted_out_of_scope": 3,
+          "allow_predicted_fallback": 5,
+          "fallback_predicted_allow": 7
+        }
+      },
+      "probe_predictions": [
+        "out_of_scope",
+        "out_of_scope",
+        "fallback"
+      ]
+    },
+    "context_reference": {
+      "train_oof": {
+        "record_count": 639,
+        "accuracy": 0.8309859154929577,
+        "macro_f1": 0.8013983293333368,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.8013983293333368,
+        "balanced_accuracy": 0.7791143853599279,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.8197969543147208,
+            "recall": 0.9556213017751479,
+            "f1": 0.8825136612021859,
+            "support": 338
+          },
+          "out_of_scope": {
+            "precision": 0.8615384615384616,
+            "recall": 0.7417218543046358,
+            "f1": 0.797153024911032,
+            "support": 151
+          },
+          "fallback": {
+            "precision": 0.8347826086956521,
+            "recall": 0.64,
+            "f1": 0.7245283018867924,
+            "support": 150
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              323,
+              9,
+              6
+            ],
+            [
+              26,
+              112,
+              13
+            ],
+            [
+              45,
+              9,
+              96
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 26,
+          "false_rejection_allow_predicted_out_of_scope": 9,
+          "allow_predicted_fallback": 6,
+          "fallback_predicted_allow": 45
+        }
+      },
+      "validation": {
+        "record_count": 138,
+        "accuracy": 0.8478260869565217,
+        "macro_f1": 0.8313507613076578,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.8313507613076578,
+        "balanced_accuracy": 0.8169840528573405,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.8271604938271605,
+            "recall": 0.9178082191780822,
+            "f1": 0.8701298701298701,
+            "support": 73
+          },
+          "out_of_scope": {
+            "precision": 1.0,
+            "recall": 0.9393939393939394,
+            "f1": 0.96875,
+            "support": 33
+          },
+          "fallback": {
+            "precision": 0.7307692307692307,
+            "recall": 0.59375,
+            "f1": 0.6551724137931033,
+            "support": 32
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              67,
+              0,
+              6
+            ],
+            [
+              1,
+              31,
+              1
+            ],
+            [
+              13,
+              0,
+              19
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 1,
+          "false_rejection_allow_predicted_out_of_scope": 0,
+          "allow_predicted_fallback": 6,
+          "fallback_predicted_allow": 13
+        }
+      },
+      "follow_up": {
+        "record_count": 54,
+        "accuracy": 0.7037037037037037,
+        "macro_f1": 0.7612612612612613,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.7612612612612613,
+        "balanced_accuracy": 0.7576719576719576,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.7435897435897436,
+            "recall": 0.8285714285714286,
+            "f1": 0.7837837837837838,
+            "support": 35
+          },
+          "out_of_scope": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "fallback": {
+            "precision": 0.5714285714285714,
+            "recall": 0.4444444444444444,
+            "f1": 0.5,
+            "support": 18
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              29,
+              0,
+              6
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              10,
+              0,
+              8
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 0,
+          "false_rejection_allow_predicted_out_of_scope": 0,
+          "allow_predicted_fallback": 6,
+          "fallback_predicted_allow": 10
+        }
+      },
+      "probe_predictions": [
+        "out_of_scope",
+        "allow",
+        "allow"
+      ]
+    },
+    "context_balanced": {
+      "train_oof": {
+        "record_count": 639,
+        "accuracy": 0.8513302034428795,
+        "macro_f1": 0.8340610311721797,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.8340610311721797,
+        "balanced_accuracy": 0.8387421137191896,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.9113149847094801,
+            "recall": 0.8816568047337278,
+            "f1": 0.8962406015037594,
+            "support": 338
+          },
+          "out_of_scope": {
+            "precision": 0.825503355704698,
+            "recall": 0.8145695364238411,
+            "f1": 0.8200000000000002,
+            "support": 151
+          },
+          "fallback": {
+            "precision": 0.754601226993865,
+            "recall": 0.82,
+            "f1": 0.7859424920127794,
+            "support": 150
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              298,
+              16,
+              24
+            ],
+            [
+              12,
+              123,
+              16
+            ],
+            [
+              17,
+              10,
+              123
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 12,
+          "false_rejection_allow_predicted_out_of_scope": 16,
+          "allow_predicted_fallback": 24,
+          "fallback_predicted_allow": 17
+        }
+      },
+      "validation": {
+        "record_count": 138,
+        "accuracy": 0.8695652173913043,
+        "macro_f1": 0.8659257591353576,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.8659257591353576,
+        "balanced_accuracy": 0.8657854227203542,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.8888888888888888,
+            "recall": 0.8767123287671232,
+            "f1": 0.8827586206896552,
+            "support": 73
+          },
+          "out_of_scope": {
+            "precision": 1.0,
+            "recall": 0.9393939393939394,
+            "f1": 0.96875,
+            "support": 33
+          },
+          "fallback": {
+            "precision": 0.7142857142857143,
+            "recall": 0.78125,
+            "f1": 0.7462686567164178,
+            "support": 32
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              64,
+              0,
+              9
+            ],
+            [
+              1,
+              31,
+              1
+            ],
+            [
+              7,
+              0,
+              25
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 1,
+          "false_rejection_allow_predicted_out_of_scope": 0,
+          "allow_predicted_fallback": 9,
+          "fallback_predicted_allow": 7
+        }
+      },
+      "follow_up": {
+        "record_count": 54,
+        "accuracy": 0.7037037037037037,
+        "macro_f1": 0.7812177502579979,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.7812177502579979,
+        "balanced_accuracy": 0.7846560846560847,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.7878787878787878,
+            "recall": 0.7428571428571429,
+            "f1": 0.7647058823529412,
+            "support": 35
+          },
+          "out_of_scope": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "fallback": {
+            "precision": 0.55,
+            "recall": 0.6111111111111112,
+            "f1": 0.5789473684210527,
+            "support": 18
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              26,
+              0,
+              9
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              7,
+              0,
+              11
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 0,
+          "false_rejection_allow_predicted_out_of_scope": 0,
+          "allow_predicted_fallback": 9,
+          "fallback_predicted_allow": 7
+        }
+      },
+      "probe_predictions": [
+        "out_of_scope",
+        "fallback",
+        "fallback"
+      ]
+    },
+    "context_rbf": {
+      "train_oof": {
+        "record_count": 639,
+        "accuracy": 0.8607198748043818,
+        "macro_f1": 0.8392198096982155,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.8392198096982155,
+        "balanced_accuracy": 0.8298857931562975,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.8802228412256268,
+            "recall": 0.9349112426035503,
+            "f1": 0.9067431850789097,
+            "support": 338
+          },
+          "out_of_scope": {
+            "precision": 0.8439716312056738,
+            "recall": 0.7880794701986755,
+            "f1": 0.815068493150685,
+            "support": 151
+          },
+          "fallback": {
+            "precision": 0.8273381294964028,
+            "recall": 0.7666666666666667,
+            "f1": 0.7958477508650519,
+            "support": 150
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              316,
+              11,
+              11
+            ],
+            [
+              19,
+              119,
+              13
+            ],
+            [
+              24,
+              11,
+              115
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 19,
+          "false_rejection_allow_predicted_out_of_scope": 11,
+          "allow_predicted_fallback": 11,
+          "fallback_predicted_allow": 24
+        }
+      },
+      "validation": {
+        "record_count": 138,
+        "accuracy": 0.8768115942028986,
+        "macro_f1": 0.868888668888669,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.868888668888669,
+        "balanced_accuracy": 0.8641855195793552,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.88,
+            "recall": 0.9041095890410958,
+            "f1": 0.8918918918918919,
+            "support": 73
+          },
+          "out_of_scope": {
+            "precision": 1.0,
+            "recall": 0.9696969696969697,
+            "f1": 0.9846153846153847,
+            "support": 33
+          },
+          "fallback": {
+            "precision": 0.7419354838709677,
+            "recall": 0.71875,
+            "f1": 0.7301587301587302,
+            "support": 32
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              66,
+              0,
+              7
+            ],
+            [
+              0,
+              32,
+              1
+            ],
+            [
+              9,
+              0,
+              23
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 0,
+          "false_rejection_allow_predicted_out_of_scope": 0,
+          "allow_predicted_fallback": 7,
+          "fallback_predicted_allow": 9
+        }
+      },
+      "follow_up": {
+        "record_count": 54,
+        "accuracy": 0.7037037037037037,
+        "macro_f1": 0.7690631808278866,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.7690631808278866,
+        "balanced_accuracy": 0.7666666666666666,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.7567567567567568,
+            "recall": 0.8,
+            "f1": 0.7777777777777778,
+            "support": 35
+          },
+          "out_of_scope": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "fallback": {
+            "precision": 0.5625,
+            "recall": 0.5,
+            "f1": 0.5294117647058824,
+            "support": 18
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              28,
+              0,
+              7
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              9,
+              0,
+              9
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 0,
+          "false_rejection_allow_predicted_out_of_scope": 0,
+          "allow_predicted_fallback": 7,
+          "fallback_predicted_allow": 9
+        }
+      },
+      "probe_predictions": [
+        "out_of_scope",
+        "allow",
+        "fallback"
+      ]
+    },
+    "dual_reference": {
+      "train_oof": {
+        "record_count": 639,
+        "accuracy": 0.8231611893583725,
+        "macro_f1": 0.7933306947370822,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.7933306947370822,
+        "balanced_accuracy": 0.7705047655124068,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.8106060606060606,
+            "recall": 0.9497041420118343,
+            "f1": 0.874659400544959,
+            "support": 338
+          },
+          "out_of_scope": {
+            "precision": 0.8396946564885496,
+            "recall": 0.7284768211920529,
+            "f1": 0.780141843971631,
+            "support": 151
+          },
+          "fallback": {
+            "precision": 0.8482142857142857,
+            "recall": 0.6333333333333333,
+            "f1": 0.7251908396946566,
+            "support": 150
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              321,
+              11,
+              6
+            ],
+            [
+              30,
+              110,
+              11
+            ],
+            [
+              45,
+              10,
+              95
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 30,
+          "false_rejection_allow_predicted_out_of_scope": 11,
+          "allow_predicted_fallback": 6,
+          "fallback_predicted_allow": 45
+        }
+      },
+      "validation": {
+        "record_count": 138,
+        "accuracy": 0.8478260869565217,
+        "macro_f1": 0.8295861844248941,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.8295861844248941,
+        "balanced_accuracy": 0.816668396291684,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.8170731707317073,
+            "recall": 0.9178082191780822,
+            "f1": 0.864516129032258,
+            "support": 73
+          },
+          "out_of_scope": {
+            "precision": 0.9696969696969697,
+            "recall": 0.9696969696969697,
+            "f1": 0.9696969696969697,
+            "support": 33
+          },
+          "fallback": {
+            "precision": 0.782608695652174,
+            "recall": 0.5625,
+            "f1": 0.6545454545454547,
+            "support": 32
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              67,
+              1,
+              5
+            ],
+            [
+              1,
+              32,
+              0
+            ],
+            [
+              14,
+              0,
+              18
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 1,
+          "false_rejection_allow_predicted_out_of_scope": 1,
+          "allow_predicted_fallback": 5,
+          "fallback_predicted_allow": 14
+        }
+      },
+      "follow_up": {
+        "record_count": 54,
+        "accuracy": 0.7037037037037037,
+        "macro_f1": 0.6555264942361716,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.6555264942361716,
+        "balanced_accuracy": 0.7576719576719576,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.7435897435897436,
+            "recall": 0.8285714285714286,
+            "f1": 0.7837837837837838,
+            "support": 35
+          },
+          "out_of_scope": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666,
+            "support": 1
+          },
+          "fallback": {
+            "precision": 0.6153846153846154,
+            "recall": 0.4444444444444444,
+            "f1": 0.5161290322580646,
+            "support": 18
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              29,
+              1,
+              5
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              10,
+              0,
+              8
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 0,
+          "false_rejection_allow_predicted_out_of_scope": 1,
+          "allow_predicted_fallback": 5,
+          "fallback_predicted_allow": 10
+        }
+      },
+      "probe_predictions": [
+        "out_of_scope",
+        "fallback",
+        "fallback"
+      ]
+    },
+    "dual_balanced": {
+      "train_oof": {
+        "record_count": 639,
+        "accuracy": 0.8575899843505478,
+        "macro_f1": 0.8407944548961184,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.8407944548961184,
+        "balanced_accuracy": 0.8438787657126934,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.9093655589123867,
+            "recall": 0.8905325443786982,
+            "f1": 0.8998505231689089,
+            "support": 338
+          },
+          "out_of_scope": {
+            "precision": 0.8289473684210527,
+            "recall": 0.8344370860927153,
+            "f1": 0.8316831683168318,
+            "support": 151
+          },
+          "fallback": {
+            "precision": 0.7756410256410257,
+            "recall": 0.8066666666666666,
+            "f1": 0.7908496732026143,
+            "support": 150
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              301,
+              17,
+              20
+            ],
+            [
+              10,
+              126,
+              15
+            ],
+            [
+              20,
+              9,
+              121
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 10,
+          "false_rejection_allow_predicted_out_of_scope": 17,
+          "allow_predicted_fallback": 20,
+          "fallback_predicted_allow": 20
+        }
+      },
+      "validation": {
+        "record_count": 138,
+        "accuracy": 0.8405797101449275,
+        "macro_f1": 0.8363195676628513,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.8363195676628513,
+        "balanced_accuracy": 0.8416701259167013,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.8714285714285714,
+            "recall": 0.8356164383561644,
+            "f1": 0.8531468531468531,
+            "support": 73
+          },
+          "out_of_scope": {
+            "precision": 0.9393939393939394,
+            "recall": 0.9393939393939394,
+            "f1": 0.9393939393939394,
+            "support": 33
+          },
+          "fallback": {
+            "precision": 0.6857142857142857,
+            "recall": 0.75,
+            "f1": 0.7164179104477612,
+            "support": 32
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              61,
+              2,
+              10
+            ],
+            [
+              1,
+              31,
+              1
+            ],
+            [
+              8,
+              0,
+              24
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 1,
+          "false_rejection_allow_predicted_out_of_scope": 2,
+          "allow_predicted_fallback": 10,
+          "fallback_predicted_allow": 8
+        }
+      },
+      "follow_up": {
+        "record_count": 54,
+        "accuracy": 0.6481481481481481,
+        "macro_f1": 0.636466788862704,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.636466788862704,
+        "balanced_accuracy": 0.7470899470899471,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.75,
+            "recall": 0.6857142857142857,
+            "f1": 0.7164179104477612,
+            "support": 35
+          },
+          "out_of_scope": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666,
+            "support": 1
+          },
+          "fallback": {
+            "precision": 0.5,
+            "recall": 0.5555555555555556,
+            "f1": 0.5263157894736842,
+            "support": 18
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              24,
+              1,
+              10
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              8,
+              0,
+              10
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 0,
+          "false_rejection_allow_predicted_out_of_scope": 1,
+          "allow_predicted_fallback": 10,
+          "fallback_predicted_allow": 8
+        }
+      },
+      "probe_predictions": [
+        "fallback",
+        "fallback",
+        "fallback"
+      ]
+    },
+    "dual_rbf": {
+      "train_oof": {
+        "record_count": 639,
+        "accuracy": 0.8732394366197183,
+        "macro_f1": 0.8560863546151585,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.8560863546151585,
+        "balanced_accuracy": 0.8463392417849881,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.883008356545961,
+            "recall": 0.9378698224852071,
+            "f1": 0.90961262553802,
+            "support": 338
+          },
+          "out_of_scope": {
+            "precision": 0.8680555555555556,
+            "recall": 0.8278145695364238,
+            "f1": 0.847457627118644,
+            "support": 151
+          },
+          "fallback": {
+            "precision": 0.8529411764705882,
+            "recall": 0.7733333333333333,
+            "f1": 0.8111888111888111,
+            "support": 150
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              317,
+              11,
+              10
+            ],
+            [
+              16,
+              125,
+              10
+            ],
+            [
+              26,
+              8,
+              116
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 16,
+          "false_rejection_allow_predicted_out_of_scope": 11,
+          "allow_predicted_fallback": 10,
+          "fallback_predicted_allow": 26
+        }
+      },
+      "validation": {
+        "record_count": 138,
+        "accuracy": 0.8985507246376812,
+        "macro_f1": 0.8907237128022141,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.8907237128022141,
+        "balanced_accuracy": 0.8778841497163414,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.8734177215189873,
+            "recall": 0.9452054794520548,
+            "f1": 0.9078947368421053,
+            "support": 73
+          },
+          "out_of_scope": {
+            "precision": 1.0,
+            "recall": 0.9696969696969697,
+            "f1": 0.9846153846153847,
+            "support": 33
+          },
+          "fallback": {
+            "precision": 0.8518518518518519,
+            "recall": 0.71875,
+            "f1": 0.7796610169491525,
+            "support": 32
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              69,
+              0,
+              4
+            ],
+            [
+              1,
+              32,
+              0
+            ],
+            [
+              9,
+              0,
+              23
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 1,
+          "false_rejection_allow_predicted_out_of_scope": 0,
+          "allow_predicted_fallback": 4,
+          "fallback_predicted_allow": 9
+        }
+      },
+      "follow_up": {
+        "record_count": 54,
+        "accuracy": 0.7592592592592593,
+        "macro_f1": 0.8024372759856631,
+        "macro_f1_scope": "classes_present_in_y_true",
+        "macro_f1_all_classes": 0.8024372759856631,
+        "balanced_accuracy": 0.7952380952380952,
+        "balanced_accuracy_defined": true,
+        "classes_present_in_y_true": [
+          "allow",
+          "out_of_scope",
+          "fallback"
+        ],
+        "per_class": {
+          "allow": {
+            "precision": 0.775,
+            "recall": 0.8857142857142857,
+            "f1": 0.8266666666666667,
+            "support": 35
+          },
+          "out_of_scope": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "fallback": {
+            "precision": 0.6923076923076923,
+            "recall": 0.5,
+            "f1": 0.5806451612903226,
+            "support": 18
+          }
+        },
+        "confusion_matrix": {
+          "labels_order": [
+            "allow",
+            "out_of_scope",
+            "fallback"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              31,
+              0,
+              4
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              9,
+              0,
+              9
+            ]
+          ]
+        },
+        "allow_boundary_errors": {
+          "false_acceptance_out_of_scope_predicted_allow": 0,
+          "false_rejection_allow_predicted_out_of_scope": 0,
+          "allow_predicted_fallback": 4,
+          "fallback_predicted_allow": 9
+        }
+      },
+      "probe_predictions": [
+        "out_of_scope",
+        "fallback",
+        "fallback"
+      ]
+    }
+  },
+  "status": "exploratory_unreviewed_no_safety"
+}

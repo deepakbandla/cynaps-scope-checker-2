@@ -46,6 +46,8 @@ Inspect `predicted_action`, `scope_decision` and `routing_action` separately. Ex
 
 ## Evidence and next steps
 
+Try the [new MiniLM and BGE classifiers](reports/context_v1/README.md) in the offline demo. These experimental heads run separately from the HTTP service.
+
 - [Review and adjudication](docs/data_review_and_adjudication.md) and [evaluation protocol](docs/evaluation_protocol.md)
 - [Reproduction, performance and handoff](docs/HANDOFF.md)
 - [Phase 2](reports/baselines/phase2_baseline_v0.2.md), [context](reports/baselines/phase3_context_semantic_v0.2.md), [uncertainty](reports/baselines/phase4_uncertainty_v0.1.json) and [selective risk](reports/baselines/phase4_selective_risk_v0.1.md)
