@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,16 +8,19 @@ version = "0.1.0"
 description = "A provisional, auditable scope-routing classifier prototype."
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
-license = { text = "Proprietary - internal prototype" }
+license = "LicenseRef-Proprietary"
 authors = [{ name = "Cynaps Scope Checker Project" }]
 dependencies = [
-    "scikit-learn>=1.5,<2.0",
+    "scikit-learn==1.9.1",
     "sentence-transformers==6.2.0",
-    "PyYAML>=6.0,<7.0",
+    "PyYAML==6.0.5",
+    "fastapi==0.170.8",
+    "uvicorn==0.58.0",
+    "pydantic==2.14.4",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0,<9.0"]
+dev = ["pytest==8.4.2", "httpx2==2.18.4", "psutil==7.2.2"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
