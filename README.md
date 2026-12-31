@@ -1,68 +1,54 @@
 # Cynaps Scope Checker
 
-A lightweight, auditable prototype for context-aware healthcare-scope routing.
+A local CPU prototype for healthcare-scope classification. **Synthetic inputs only.** The three-class model predicts scope. The API always requests fallback because no approved safety handler is connected. No fallback provider is invoked.
 
-## Current phase
+The [status](docs/PROJECT_STATUS.md) and [audit](reports/repository_audit_v1.md) explain why the 1,017 pending synthetic examples support exploratory comparisons only. Phase 1 human review and semantic grouping remain open. The locked test remains sealed.
 
-**Phase 0 — reproducible project foundation.** No model training, inference API, production integration, or policy enforcement is included in this phase.
+## Set up on Windows
 
-## Important status
-
-- The bundled 1,017-record JSONL is a frozen **synthetic candidate corpus**.
-- Every record is marked `review_status: pending`.
-- Its labels are provisional annotations, not approved Cynaps policy or ground truth.
-- Structural validation does not establish semantic correctness, policy alignment, or safety.
-- Raw JSONL and manifest files must remain byte-for-byte unchanged. Reviews, adjudications, group mappings, and splits belong in separate files when those phases are authorized.
-
-## Environment
-
-Use Python **3.11.x**. Do not rely on the system `python` command; on Windows use the Python launcher explicitly:
+From the repository root, use a Python 3.11.x executable. Replace the first command with the absolute path to Python 3.11 if the launcher is unavailable.
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python --version
-python -m pip install --upgrade pip
-python -m pip install -e ".[dev]"
+$py = ".\.venv\Scripts\python.exe"
+& $py --version
+& $py -m pip install --upgrade pip
+& $py -m pip install torch==2.16.0+cpu --index-url https://download.pytorch.org/whl/cpu
+& $py -m pip install -r requirements-win311.txt -e ".[dev]"
+& $py -m pip check
+& $py scripts/verify_dataset.py
+& $py scripts/review_status.py
+& $py -m pytest -v
 ```
 
-If PowerShell blocks activation, use this for the current terminal only:
+## Local demo
+
+Use a trusted Hugging Face cache. The first command fetches the pinned encoder if missing. Skip it when the [model](docs/model_card_v0.2.md) is cached. Run from this checkout so configs and artifacts are available.
 
 ```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
+& $py -c "from scope_checker.models.embedding import load_frozen_minilm; load_frozen_minilm()"
+$env:HF_HUB_OFFLINE = "1"
+& $py -m uvicorn scope_checker.api:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-## Verify the frozen dataset
+From a second PowerShell terminal run
 
 ```powershell
-python scripts\verify_dataset.py
-python -m pytest
+$base = "http://127.0.0.1:8000"
+Invoke-RestMethod "$base/ready"
+$body = @{query="And pharmacies?"; profile="default"; conversation_history=@(
+  @{role="user"; content="What is a clinic?"}
+)} | ConvertTo-Json -Depth 4
+Invoke-RestMethod -Method Post -Uri "$base/v1/classify" -ContentType "application/json" -Body $body
 ```
 
-Expected dataset snapshot:
+Inspect `predicted_action`, `scope_decision` and `routing_action` separately. Expect `routing_action="fallback"`, `accepted=false`, `requires_fallback=true` and `safety_status="unavailable"` even for a high scope score. Never route on a raw prediction. See [API contracts](docs/architecture.md) and the generated schema at `/openapi.json`. Stop with Ctrl+C.
 
-- Records: `1017`
-- Schema version: `1.2.0`
-- Bytes: `1126353`
-- SHA-256: `15519b39a1226f6013b3a6f15f605ea3af02df9189022bc734699decec213093`
+## Evidence and next steps
 
-## Project boundaries
+- [Review and adjudication](docs/data_review_and_adjudication.md) and [evaluation protocol](docs/evaluation_protocol.md)
+- [Reproduction, performance and handoff](docs/HANDOFF.md)
+- [Phase 2](reports/baselines/phase2_baseline_v0.2.md), [context](reports/baselines/phase3_context_semantic_v0.2.md), [uncertainty](reports/baselines/phase4_uncertainty_v0.1.json) and [selective risk](reports/baselines/phase4_selective_risk_v0.1.md)
+- [Governing documents](docs/reference/) and [decision records](docs/architecture.md#decision-records)
 
-The only permitted model-facing fields are `input.query` and `input.conversation_history`. Dataset identifiers, labels, scenario groups, rationales, tags, and provenance metadata are audit-only and must never become model features.
-
-`allow` means scope-eligible under a provisional profile; it does **not** mean safe to answer. `fallback` means the configured fallback route, not automatically human review. `safety_handling` is a boundary to a separately approved safety mechanism; this prototype does not define that mechanism.
-
-## Repository layout
-
-```text
-configs/                 Provisional taxonomy configuration
-data/raw/                Frozen source dataset and manifest
- docs/                    Scope, label, dataset, and architecture docs
-reports/data_audit/      Generated verification reports (not raw data)
-scripts/                 Reproducible project scripts
-src/scope_checker/       Project source package
-tests/                   Foundational tests
-```
-
-See `docs/reference/` for the governing Constitution, Revised Project Plan, Master Prompt, and dataset audit summary used to establish this foundation.
+Keep data/raw immutable and private review returns outside Git. Do not run legacy training scripts in the evidence checkout. They reuse historical filenames.
