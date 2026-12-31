@@ -1,4 +1,6 @@
 import csv
+import json
+import sys
 from copy import deepcopy
 from pathlib import Path
 
@@ -9,6 +11,17 @@ from scope_checker.data.schema import RecordValidationError, validate_record
 from scope_checker.data.splitting import assign_group_splits
 
 DATA = Path(__file__).resolve().parents[1] / "data"
+
+
+def test_split_cli_accepts_relative_output(tmp_path, monkeypatch):
+    from scripts.prepare_splits import main
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["prepare_splits", "--output", "out", "--report", "report.json"])
+    assert main() == 0
+    report = json.loads(Path("report.json").read_text(encoding="utf8"))
+    for name in report["artifacts"]:
+        assert Path(name).read_bytes() == (DATA / "splits" / Path(name).name).read_bytes()
 
 
 def test_frozen_map_reproduces_and_seed_links_are_transitive():
