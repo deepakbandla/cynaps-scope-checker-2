@@ -70,6 +70,9 @@ def load_predictions(path: Path) -> dict[str, list[dict[str, str]]]:
     if any(ids != expected_ids for ids in record_sets.values()):
         raise ValueError("Context modes do not contain identical record cohorts")
 
+    labels = [{row["record_id"]: row["actual"] for row in rows} for rows in grouped.values()]
+    if any(values != labels[0] for values in labels[1:]):
+        raise ValueError("Inconsistent actual labels across modes")
     return dict(grouped)
 
 
@@ -181,7 +184,7 @@ def main() -> None:
     report = {
         "report_version": "0.1.0",
         "status": "exploratory_only_no_threshold_selected",
-        "source_csv": str(args.predictions.relative_to(ROOT)),
+        "source_csv": args.predictions.resolve().relative_to(ROOT).as_posix(),
         "source_csv_sha256": sha256_file(args.predictions),
         "score_semantics": "uncalibrated_predict_proba",
         "records_per_context_mode": counts.pop(),

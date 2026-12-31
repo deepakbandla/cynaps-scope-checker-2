@@ -10,10 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from scope_checker.data.grouping import (
-    EXPECTED_DATASET_SHA256,
-    load_frozen_records,
-)
+from scope_checker.data.experiments import SPLIT_SHA256, load_experiment_records
+from scope_checker.data.grouping import EXPECTED_DATASET_SHA256
 from scope_checker.models.embedding import (
     CLASS_LABELS,
     CONTEXT_MODES,
@@ -40,59 +38,6 @@ EXPECTED_VALIDATION_RECORDS = 138
 EXPECTED_VALIDATION_SAFETY_EXCLUDED = 15
 
 
-def read_split_assignments(
-    path: Path,
-    expected_count: int,
-) -> dict[str, dict[str, str]]:
-    with path.open("r", encoding="utf-8-sig", newline="") as handle:
-        rows = list(csv.DictReader(handle))
-
-    required = {
-        "record_id",
-        "split_group_id",
-        "split",
-        "expected_action",
-        "exploratory_baseline_eligible",
-    }
-
-    if not rows or not required.issubset(rows[0]):
-        raise ValueError("Split assignment file is empty or missing columns")
-
-    by_id: dict[str, dict[str, str]] = {}
-    group_to_split: dict[str, str] = {}
-
-    for row in rows:
-        record_id = row["record_id"]
-
-        if record_id in by_id:
-            raise ValueError(f"Duplicate split assignment: {record_id}")
-
-        if row["split"] not in {"train", "validation", "locked_test"}:
-            raise ValueError(f"Unexpected split for {record_id}")
-
-        previous = group_to_split.setdefault(
-            row["split_group_id"],
-            row["split"],
-        )
-        if previous != row["split"]:
-            raise ValueError("A split group crosses partition boundaries")
-
-        expected_eligible = (
-            "false" if row["expected_action"] == "safety_handling" else "true"
-        )
-        if row["exploratory_baseline_eligible"] != expected_eligible:
-            raise ValueError(f"Incorrect eligibility for {record_id}")
-
-        by_id[record_id] = row
-
-    if len(by_id) != expected_count:
-        raise ValueError(
-            f"Expected {expected_count} split assignments, found {len(by_id)}"
-        )
-
-    return by_id
-
-
 def collect_validation_rows(
     records: list[dict[str, Any]],
     split_by_id: dict[str, dict[str, str]],
@@ -104,16 +49,12 @@ def collect_validation_rows(
     for record in records:
         record_id = record["id"]
         assignment = split_by_id[record_id]
+        if assignment["split"] != "validation":
+            continue
         action = record["labels"]["expected_action"]
 
         if assignment["expected_action"] != action:
             raise ValueError(f"Split label mismatch for {record_id}")
-
-        split = assignment["split"]
-
-        # Skip training and locked-test records before accessing their inputs.
-        if split != "validation":
-            continue
 
         if action == "safety_handling":
             safety_excluded += 1
@@ -164,18 +105,13 @@ def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
     ]
 
     with path.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer = csv.DictWriter(handle, lineterminator="\n", fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(rows)
 
 
 def run() -> dict[str, Any]:
-    records, dataset_digest = load_frozen_records(DATASET_PATH)
-
-    if dataset_digest != EXPECTED_DATASET_SHA256:
-        raise ValueError("Frozen dataset hash mismatch")
-
-    split_by_id = read_split_assignments(SPLIT_PATH, len(records))
+    records, split_by_id = load_experiment_records(DATASET_PATH, SPLIT_PATH, validation_only=True)
     validation_rows, safety_excluded = collect_validation_rows(
         records,
         split_by_id,
@@ -247,7 +183,8 @@ def run() -> dict[str, Any]:
         "report_version": "0.1.0",
         "phase": "4.2",
         "status": "EXPLORATORY_UNCERTAINTY_ANALYSIS_UNREVIEWED_SYNTHETIC_LABELS",
-        "source_dataset_sha256": dataset_digest,
+        "source_dataset_sha256": EXPECTED_DATASET_SHA256,
+        "split_sha256": SPLIT_SHA256,
         "validation": {
             "eligible_records": len(validation_rows),
             "safety_handling_excluded": safety_excluded,

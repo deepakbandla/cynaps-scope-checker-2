@@ -20,7 +20,7 @@ def write_csv(path: Path, rows: list[dict[str, str]]) -> None:
     if not rows:
         raise ValueError(f"Refusing to write empty CSV: {path}")
     with path.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(handle, lineterminator="\n", fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
 

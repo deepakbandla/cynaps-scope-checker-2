@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from scope_checker.data.grouping import EXPECTED_DATASET_SHA256, load_frozen_records
+from scope_checker.data.experiments import SPLIT_SHA256, load_experiment_records
+from scope_checker.data.grouping import EXPECTED_DATASET_SHA256, EXPECTED_RECORD_COUNT
 from scope_checker.models.evaluation import metrics
 from scope_checker.models.embedding import (
     CLASS_LABELS,
@@ -35,35 +36,6 @@ SPLIT_REPORT_PATH = ROOT / "reports/data_audit/phase2_split_report_v0.1.json"
 PHASE2_REPORT_PATH = ROOT / "reports/baselines/phase2_baseline_v0.2.json"
 MODEL_DIR = ROOT / "models"
 REPORT_DIR = ROOT / "reports/baselines"
-
-
-def read_split_assignments(path: Path, expected_count: int) -> dict[str, dict[str, str]]:
-    with path.open("r", encoding="utf-8-sig", newline="") as handle:
-        rows = list(csv.DictReader(handle))
-    required = {
-        "record_id", "split_group_id", "split", "expected_action",
-        "exploratory_baseline_eligible", "baseline_exclusion_reason", "scenario_group",
-    }
-    if not rows or not required.issubset(rows[0]):
-        raise ValueError("Split assignment CSV is empty or missing required columns")
-    by_id: dict[str, dict[str, str]] = {}
-    group_to_split: dict[str, str] = {}
-    for row in rows:
-        record_id = row["record_id"]
-        if record_id in by_id:
-            raise ValueError(f"Duplicate split assignment for {record_id}")
-        if row["split"] not in {"train", "validation", "locked_test"}:
-            raise ValueError(f"Unexpected split {row['split']!r} for {record_id}")
-        prior = group_to_split.setdefault(row["split_group_id"], row["split"])
-        if prior != row["split"]:
-            raise ValueError(f"Group {row['split_group_id']} crosses split boundaries")
-        expected_eligible = "false" if row["expected_action"] == "safety_handling" else "true"
-        if row["exploratory_baseline_eligible"] != expected_eligible:
-            raise ValueError(f"Incorrect baseline eligibility for {record_id}")
-        by_id[record_id] = row
-    if len(by_id) != expected_count:
-        raise ValueError(f"Expected {expected_count} split assignments, found {len(by_id)}")
-    return by_id
 
 
 def _slice_rows(rows: list[dict[str, Any]]) -> dict[str, list[int]]:
@@ -102,28 +74,24 @@ def _slice_rows(rows: list[dict[str, Any]]) -> dict[str, list[int]]:
 def _write_csv(path: Path, fieldnames: list[str], rows: list[dict[str, Any]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer = csv.DictWriter(handle, lineterminator="\n", fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(rows)
 
 
 def run() -> dict[str, Any]:
-    records, dataset_digest = load_frozen_records(DATASET_PATH)
-    if dataset_digest != EXPECTED_DATASET_SHA256:
-        raise ValueError("Frozen dataset hash mismatch")
-
+    records, split_by_id = load_experiment_records(DATASET_PATH, SPLIT_PATH)
     split_report = json.loads(SPLIT_REPORT_PATH.read_text(encoding="utf-8"))
-    if split_report.get("source_sha256") != dataset_digest:
+    if split_report.get("source_sha256") != EXPECTED_DATASET_SHA256:
         raise ValueError("Phase 2 split report does not match the frozen source dataset")
     phase2_report = json.loads(PHASE2_REPORT_PATH.read_text(encoding="utf-8"))
-    if phase2_report.get("source_dataset_sha256") != dataset_digest:
+    if phase2_report.get("source_dataset_sha256") != EXPECTED_DATASET_SHA256:
         raise ValueError("Phase 2 baseline report does not match the frozen source dataset")
     if phase2_report.get("report_version") != "0.2.0":
         raise ValueError("Phase 2 baseline report metadata must be finalized at version 0.2.0")
     if phase2_report.get("locked_test", {}).get("records_evaluated") != 0:
         raise ValueError("Phase 2 report indicates the locked test was used")
 
-    split_by_id = read_split_assignments(SPLIT_PATH, len(records))
     train_rows, validation_rows, row_counts = collect_experiment_rows(records, split_by_id)
     if row_counts.get("training_records_used") != 639 or row_counts.get("validation_records_used") != 138:
         raise ValueError(f"Unexpected Phase 3 eligible split sizes: {row_counts}")
@@ -227,8 +195,9 @@ def run() -> dict[str, Any]:
         "report_version": "0.2.0",
         "phase": 3,
         "status": "EXPLORATORY_CONTEXT_AND_SEMANTIC_EXPERIMENTS_UNREVIEWED_SYNTHETIC_LABELS",
-        "source_dataset_sha256": dataset_digest,
-        "source_record_count": len(records),
+        "source_dataset_sha256": EXPECTED_DATASET_SHA256,
+        "split_sha256": SPLIT_SHA256,
+        "source_record_count": EXPECTED_RECORD_COUNT,
         "label_status": "All labels are unreviewed synthetic annotations; not verified Cynaps policy.",
         "task": "Three-class expected_action classification; safety_handling excluded.",
         "model": {
@@ -273,7 +242,6 @@ def run() -> dict[str, Any]:
             "status": "SEALED_NOT_USED",
             "records_evaluated": 0,
             "records_materialized_for_modeling": 0,
-            "safety_handling_excluded": row_counts.get("locked_test_safety_excluded", 0),
         },
         "embedding_classifier": {
             "type": "LogisticRegression",
@@ -299,12 +267,12 @@ def run() -> dict[str, Any]:
         "validation_slices": slice_results,
         "assistant_history_review": {
             "candidate_count": len(assistant_review_rows),
-            "file": str(assistant_path.relative_to(ROOT)),
+            "file": assistant_path.relative_to(ROOT).as_posix(),
             "meaning": "Cases where full-history prediction matches the synthetic label but user-only history does not; manual inspection candidates only, not proof of leakage.",
         },
         "artifacts": {
-            "validation_predictions": str(prediction_path.relative_to(ROOT)),
-            "assistant_history_review": str(assistant_path.relative_to(ROOT)),
+            "validation_predictions": prediction_path.relative_to(ROOT).as_posix(),
+            "assistant_history_review": assistant_path.relative_to(ROOT).as_posix(),
             "models": [f"models/phase3_minilm_{mode}_v0.2.joblib" for mode in CONTEXT_MODES],
         },
         "limitations": [
@@ -328,7 +296,7 @@ def run() -> dict[str, Any]:
         "",
         "**Status:** EXPLORATORY ONLY — SYNTHETIC, UNREVIEWED LABELS",
         "",
-        f"- Dataset SHA-256: `{dataset_digest}`",
+        f"- Dataset SHA-256: `{EXPECTED_DATASET_SHA256}`",
         f"- Training: {len(train_rows)} eligible records; safety excluded: {row_counts.get('train_safety_excluded', 0)}.",
         f"- Validation: {len(validation_rows)} eligible records; safety excluded: {row_counts.get('validation_safety_excluded', 0)}.",
         "- Locked test: SEALED; 0 records evaluated or materialized for modelling.",
