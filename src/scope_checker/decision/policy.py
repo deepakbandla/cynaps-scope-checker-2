@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from types import MappingProxyType
 from typing import Mapping
 
 POLICY_ACTIONS = frozenset({"allow", "out_of_scope", "fallback"})
@@ -22,19 +23,23 @@ class PolicyProfile:
     )
 
     def __post_init__(self) -> None:
-        if not self.name or not self.name.strip():
+        if not isinstance(self.name, str) or not self.name.strip():
             raise ValueError("policy profile name must be non-empty")
-        if not self.version or not self.version.strip():
+        if not isinstance(self.version, str) or not self.version.strip():
             raise ValueError("policy profile version must be non-empty")
         if not isinstance(self.action_mapping, Mapping):
             raise ValueError("action_mapping must be a mapping")
-        if set(self.action_mapping) != POLICY_ACTIONS:
+        mapping = dict(self.action_mapping)
+        if set(mapping) != POLICY_ACTIONS:
             raise ValueError("action_mapping must define exactly the three model actions")
-        if any(value not in POLICY_ACTIONS for value in self.action_mapping.values()):
+        if any(not isinstance(value, str) or value not in POLICY_ACTIONS for value in mapping.values()):
             raise ValueError(
                 "policy outcomes must be allow, out_of_scope, or fallback; "
                 "safety_handling is a separate approved-system boundary"
             )
+        if mapping["fallback"] != "fallback":
+            raise ValueError("Profile must preserve fallback")
+        object.__setattr__(self, "action_mapping", MappingProxyType(mapping))
 
 
 def apply_policy(action: str, profile: PolicyProfile) -> dict[str, object]:

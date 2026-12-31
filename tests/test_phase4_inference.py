@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import joblib
 import numpy as np
 import pytest
@@ -137,12 +139,60 @@ def test_wrong_classifier_classes_are_rejected():
         validate_model_artifact(artifact)
 
 
-def test_artifact_loader(tmp_path):
-    artifact = make_artifact()
-    path = tmp_path / "test_model.joblib"
-    joblib.dump(artifact, path)
-
+@pytest.mark.parametrize("mode", ["query_only", "full_history", "user_history"])
+@pytest.mark.parametrize("version", ["0.1", "0.2"])
+def test_artifact_loader(mode, version):
+    path = Path(__file__).resolve().parents[1] / "models" / f"phase3_minilm_{mode}_v{version}.joblib"
     loaded = load_model_artifact(path)
 
     assert loaded["model_id"] == EXPECTED_MODEL_ID
-    assert loaded["context_mode"] == "user_history"
+    assert loaded["context_mode"] == mode
+
+
+@pytest.mark.parametrize("name", ["unknown.joblib", "phase3_minilm_user_history_v0.2.joblib"])
+def test_untrusted_bytes_never_reach_deserializer(tmp_path, monkeypatch, name):
+    path = tmp_path / name
+    path.write_bytes(b"untrusted")
+    monkeypatch.setattr(joblib, "load", lambda _: pytest.fail("unexpected load"))
+    with pytest.raises(ValueError, match="Unknown|SHA-256"):
+        load_model_artifact(path)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("model_revision", "0" * 40),
+    ("random_seed", None),
+    ("label_status", "approved"),
+    ("class_labels", ["allow", "allow", "out_of_scope", "fallback"]),
+])
+def test_reject_invalid_metadata(field, value):
+    artifact = make_artifact()
+    artifact[field] = value
+    with pytest.raises(ValueError):
+        validate_model_artifact(artifact)
+
+
+def test_duplicate_classifier_classes_rejected():
+    artifact = make_artifact()
+    artifact["classifier"].classes_ = np.array(["allow", "allow", "out_of_scope", "fallback"])
+    with pytest.raises(ValueError, match="Classifier classes"):
+        validate_model_artifact(artifact)
+
+
+@pytest.mark.parametrize("dtype", [str, bool, int, complex])
+def test_reject_nonfloating_embedding(dtype):
+    with pytest.raises(ValueError, match="floating-point"):
+        predict_from_embedding(make_artifact(), np.ones(384, dtype=dtype))
+
+
+@pytest.mark.parametrize("scores", [
+    [[0.2, 0.3, 0.5], [0.1, 0.5, 0.4]],
+    [[0.1, 0.9]],
+    [[np.nan, 0.1, 0.9]],
+    [[0.8, 0.1, 0.2]],
+    [["0.2", "0.3", "0.5"]],
+])
+def test_reject_bad_scores(monkeypatch, scores):
+    artifact = make_artifact()
+    monkeypatch.setattr(artifact["classifier"], "predict_proba", lambda _: scores)
+    with pytest.raises(ValueError, match="score"):
+        predict_from_embedding(artifact, np.ones(384))

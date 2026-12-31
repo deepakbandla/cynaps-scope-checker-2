@@ -9,7 +9,11 @@ import yaml
 
 from scope_checker.decision.abstention import AbstentionThresholds, apply_abstention
 from scope_checker.decision.policy import PolicyProfile, apply_policy
-from scope_checker.features.context import fit_context_to_token_window
+from scope_checker.features.context import (
+    ALLOWED_HISTORY_ROLES,
+    fit_context_to_token_window,
+    format_context,
+)
 from scope_checker.models.embedding import (
     MAX_HISTORY_MESSAGES,
     MAX_SEQ_LENGTH,
@@ -18,6 +22,10 @@ from scope_checker.models.embedding import (
     load_frozen_minilm,
 )
 from scope_checker.models.inference import load_model_artifact, predict_from_embedding
+
+
+class QueryTooLong(ValueError):
+    """The complete latest query cannot fit into the encoder window."""
 
 
 def load_abstention_settings(
@@ -101,7 +109,9 @@ class ScopeCheckerPipeline:
             raise ValueError("Artifact sequence length does not match pipeline")
         if getattr(embedding_model, "max_seq_length", None) != MAX_SEQ_LENGTH:
             raise ValueError("Embedding model maximum sequence length mismatch")
-        if abstention_enabled and abstention_thresholds is None:
+        if not isinstance(abstention_enabled, bool):
+            raise ValueError("abstention_enabled must be boolean")
+        if abstention_enabled and not isinstance(abstention_thresholds, AbstentionThresholds):
             raise ValueError("Enabled abstention requires thresholds")
 
         self.artifact = artifact
@@ -121,11 +131,11 @@ class ScopeCheckerPipeline:
         device: str = "cpu",
     ) -> "ScopeCheckerPipeline":
         artifact = load_model_artifact(artifact_path)
-        embedding_model = load_frozen_minilm(device=device)
         enabled, thresholds = load_abstention_settings(
             thresholds_path, artifact["context_mode"]
         )
         profile = load_policy_profile(policy_profiles_path, policy_profile_name)
+        embedding_model = load_frozen_minilm(device=device)
         return cls(
             artifact,
             embedding_model,
@@ -148,6 +158,22 @@ class ScopeCheckerPipeline:
             conversation_history, (str, bytes)
         ):
             raise ValueError("conversation_history must be a sequence of messages")
+        for message in conversation_history:
+            if not isinstance(message, Mapping):
+                raise ValueError("History messages must be mappings")
+            role = message.get("role")
+            content = message.get("content")
+            if not isinstance(role, str) or role not in ALLOWED_HISTORY_ROLES:
+                raise ValueError("Unsupported history role")
+            if not isinstance(content, str) or not content.strip():
+                raise ValueError("History content must be a non-empty string")
+
+        # Reject a latest query that would otherwise lose its suffix, including
+        # a possible correction or negation. The training formatter is unchanged.
+        query_block = format_context(query, (), mode="query_only")
+        token_ids = self.embedding_model.tokenizer.encode(query_block, add_special_tokens=True)
+        if len(token_ids) > MAX_SEQ_LENGTH:
+            raise QueryTooLong("Latest query exceeds the encoder token budget")
 
         context_text = fit_context_to_token_window(
             query=query,
@@ -164,7 +190,9 @@ class ScopeCheckerPipeline:
             convert_to_numpy=True,
             normalize_embeddings=True,
         )
-        vectors = np.asarray(vectors, dtype=np.float32)
+        vectors = np.asarray(vectors)
+        if vectors.dtype.kind != "f":
+            raise ValueError("Embedding must use a floating-point dtype")
         if vectors.shape != (1, self.artifact["embedding_dimension"]):
             raise ValueError(f"Unexpected embedding shape: {vectors.shape}")
         if not np.isfinite(vectors).all():
