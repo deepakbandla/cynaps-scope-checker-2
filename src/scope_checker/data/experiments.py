@@ -16,8 +16,15 @@ SPLIT_SHA256 = "0995c3f0bbcedc1353ce3bc511b4ce1df130990d6ec0c00424e52680ba766a72
 _HEADER = re.compile(rb'^\{"schema_version":"1\.2\.0","id":"([A-Za-z0-9_-]+)"')
 
 
-def _read_assignments(data: bytes, *, validation_only: bool) -> dict[str, dict[str, str]]:
+def _read_assignments(data: bytes, *, validation_only: bool, train_only: bool = False) -> dict[str, dict[str, str]]:
     """The pinned CSV has one line per ID and three unquoted index columns."""
+    if validation_only and train_only:
+        raise ValueError("Conflicting partition filters")
+    allowed = {"train", "validation"}
+    if validation_only:
+        allowed.remove("train")
+    if train_only:
+        allowed.remove("validation")
     header, *lines = data.splitlines()
     columns = header.decode("utf-8-sig").split(",")
     groups: dict[str, str] = {}
@@ -30,7 +37,7 @@ def _read_assignments(data: bytes, *, validation_only: bool) -> dict[str, dict[s
             raise ValueError("Unexpected split")
         if groups.setdefault(group, split) != split:
             raise ValueError("Group crosses split boundaries")
-        if split == "locked_test" or (validation_only and split == "train"):
+        if split not in allowed:
             by_id[record_id] = {"split": split}
             continue
         row = dict(zip(columns, next(csv.reader([line.decode("utf-8")])), strict=True))
@@ -42,7 +49,7 @@ def _read_assignments(data: bytes, *, validation_only: bool) -> dict[str, dict[s
 
 
 def load_experiment_records(
-    dataset: Path, splits: Path, *, validation_only: bool = False,
+    dataset: Path, splits: Path, *, validation_only: bool = False, train_only: bool = False,
 ) -> tuple[list[dict[str, Any]], dict[str, dict[str, str]]]:
     """Hash opaque bytes before selection. Decode JSON only for requested rows."""
     raw = dataset.read_bytes()
@@ -51,7 +58,7 @@ def load_experiment_records(
     csv_bytes = splits.read_bytes().replace(b"\r\n", b"\n")
     if sha256_bytes(csv_bytes) != SPLIT_SHA256:
         raise ValueError("Frozen split hash mismatch")
-    index = _read_assignments(csv_bytes, validation_only=validation_only)
+    index = _read_assignments(csv_bytes, validation_only=validation_only, train_only=train_only)
     if len(index) != EXPECTED_RECORD_COUNT:
         raise ValueError("Unexpected assignment count")
 
@@ -65,7 +72,7 @@ def load_experiment_records(
         assignment = index.pop(record_id, None)
         if assignment is None:
             raise ValueError("Duplicate or unassigned record")
-        if assignment["split"] == "locked_test" or (validation_only and assignment["split"] == "train"):
+        if "expected_action" not in assignment:  # Only index columns were read
             continue
         record = json.loads(line)
         validate_record(record)
