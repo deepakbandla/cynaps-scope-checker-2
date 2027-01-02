@@ -20,7 +20,7 @@ def write_csv(path: Path, rows: list[dict[str, str]]) -> None:
     if not rows:
         raise ValueError(f"Refusing to write empty CSV: {path}")
     with path.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(handle, lineterminator="\n", fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
 
@@ -54,7 +54,7 @@ def main() -> int:
         "random_seed": args.seed,
         "target_split_ratios": {"train": 0.70, "validation": 0.15, "locked_test": 0.15},
         "grouping_method": {
-            "hard_links": ["repeated intent_cluster_id", "repeated lineage_root_id", "repeated conversation_id", "contrast_set_id", "exact normalized query", "exact normalized query plus ordered role-marked history"],
+            "hard_links": ["repeated intent_cluster_id", "repeated lineage_root_id", "repeated seed_id", "repeated generation_family", "repeated conversation_id", "contrast_set_id", "exact normalized query", "exact normalized query plus ordered role-marked history"],
             "excluded_broad_field": "intent_family",
             "caveat": "Existing intent_cluster_id is only one signal; grouping remains provisional and should be manually inspected. No embedding-based semantic review has been performed.",
         },
@@ -70,7 +70,10 @@ def main() -> int:
             "auxiliary_dimensions": "Deferred because no labels have completed review.",
         },
         "locked_test_handling": "The locked_test partition must not be used for model selection, threshold tuning, or iterative development.",
-        "artifacts": [str(group_path.relative_to(ROOT)), str(split_path.relative_to(ROOT))],
+        "artifacts": [
+            path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else path.as_posix()
+            for path in (group_path, split_path)
+        ],
     }
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

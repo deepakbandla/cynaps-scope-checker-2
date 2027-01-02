@@ -48,3 +48,14 @@ def test_policy_rejects_unknown_action():
     profile = PolicyProfile(name="default", version="provisional-0.1")
     with pytest.raises(ValueError, match="action must be"):
         apply_policy("safety_handling", profile)
+
+
+def test_policy_cannot_override_a_fallback_or_change_after_validation():
+    mapping = {"allow": "allow", "fallback": "fallback", "out_of_scope": "out_of_scope"}
+    profile = PolicyProfile("test", "1", mapping)
+    mapping["fallback"] = "allow"
+    assert apply_policy("fallback", profile)["requires_fallback"] is True
+    with pytest.raises(TypeError):
+        profile.action_mapping["fallback"] = "allow"
+    with pytest.raises(ValueError, match="preserve fallback"):
+        PolicyProfile("test", "1", mapping)

@@ -87,6 +87,8 @@ def build_semantic_group_map(records: list[dict[str, Any]]) -> list[dict[str, st
     fields = (
         ("intent_cluster_id", lambda r: r.get("intent_cluster_id")),
         ("lineage_root_id", lambda r: r.get("lineage_root_id")),
+        ("seed_id", lambda r: r["metadata"].get("seed_id")),
+        ("generation_family", lambda r: r["metadata"].get("generation_family")),
         ("conversation_id", lambda r: r["metadata"].get("conversation_id")),
         ("contrast_set_id", lambda r: r.get("contrast_set_id")),
     )

@@ -32,17 +32,14 @@ def collect_experiment_rows(
     for record in records:
         record_id = record["id"]
         assignment = split_by_id[record_id]
+        split = assignment["split"]
+        if split == "locked_test":
+            continue
         action = record["labels"]["expected_action"]
         if assignment["expected_action"] != action:
             raise ValueError(f"Split label snapshot mismatch for {record_id}")
 
-        split = assignment["split"]
         counts[f"{split}_records"] += 1
-        if split == "locked_test":
-            if action == "safety_handling":
-                counts["locked_test_safety_excluded"] += 1
-            # Deliberately do not access input.query/history or return labels.
-            continue
         if action == "safety_handling":
             counts[f"{split}_safety_excluded"] += 1
             continue

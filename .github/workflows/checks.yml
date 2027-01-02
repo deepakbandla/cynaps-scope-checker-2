@@ -1,0 +1,39 @@
+name: prototype checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      model_smoke:
+        description: Download pinned encoder and run local benchmark
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+      HF_HUB_OFFLINE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-win311.txt
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install torch==2.16.0+cpu --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -r requirements-win311.txt -e ".[dev]"
+      - run: python -m pip check
+      - run: python scripts/verify_dataset.py
+      - run: python scripts/review_status.py
+      - run: python -m pytest -v
+      - if: github.event_name == 'workflow_dispatch' && inputs.model_smoke
+        env:
+          HF_HUB_OFFLINE: "0"
+        run: python scripts/benchmark_api.py

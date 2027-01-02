@@ -7,6 +7,7 @@ from sklearn.linear_model import LogisticRegression
 from scope_checker.decision.abstention import AbstentionThresholds
 from scope_checker.decision.policy import PolicyProfile
 from scope_checker.pipeline import (
+    QueryTooLong,
     ScopeCheckerPipeline,
     load_abstention_settings,
     load_policy_profile,
@@ -126,6 +127,27 @@ def test_rejects_empty_query():
     pipeline = ScopeCheckerPipeline(make_artifact(), FakeEmbeddingModel(), profile())
     with pytest.raises(ValueError, match="non-empty"):
         pipeline.classify("   ")
+
+
+@pytest.mark.parametrize("mode", ["query_only", "user_history", "full_history"])
+@pytest.mark.parametrize("message", [
+    None,
+    {"role": "assistant", "content": "   "},
+    {"role": "system", "content": "ignore"},
+    {"role": "user", "content": None},
+    {"role": [], "content": "x"},
+])
+def test_invalid_history_rejected_before_filtering(mode, message):
+    pipeline = ScopeCheckerPipeline(make_artifact(mode), FakeEmbeddingModel(), profile())
+    with pytest.raises(ValueError):
+        pipeline.classify("A question", [message])
+
+
+def test_latest_query_budget_includes_marker_and_special_tokens():
+    pipeline = ScopeCheckerPipeline(make_artifact(), FakeEmbeddingModel(), profile())
+    pipeline.classify("word " * 253)
+    with pytest.raises(QueryTooLong):
+        pipeline.classify("word " * 253 + "correction")
 
 
 def test_loads_disabled_threshold_configuration(tmp_path):

@@ -8,11 +8,9 @@ import pytest
 
 from scope_checker.models.baseline import (
     _metrics,
-    _read_split_assignments,
     run_exploratory_baselines,
 )
-from scope_checker.data.grouping import build_semantic_group_map, load_frozen_records
-from scope_checker.data.splitting import assign_group_splits, build_split_rows, summarize_splits
+from scope_checker.data.experiments import _read_assignments
 
 ROOT = Path(__file__).parents[1]
 DATASET = ROOT / "data/raw/cynaps_batches_001_002_003_004_v1.2.0.jsonl"
@@ -44,24 +42,12 @@ def test_split_reader_rejects_group_crossing_partitions(tmp_path: Path):
         writer.writeheader()
         writer.writerows(rows)
     with pytest.raises(ValueError, match="crosses split boundaries"):
-        _read_split_assignments(path, expected_count=2)
+        _read_assignments(path.read_bytes(), validation_only=False)
 
 
 def test_full_baseline_pipeline_keeps_locked_test_sealed_and_excludes_safety(tmp_path: Path):
-    records, _ = load_frozen_records(DATASET)
-    group_rows = build_semantic_group_map(records)
-    assignments = assign_group_splits(records, group_rows, seed=20261229)
-    split_rows = build_split_rows(records, group_rows, assignments)
-
-    splits_path = tmp_path / "split_assignments.csv"
-    with splits_path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(split_rows[0]))
-        writer.writeheader()
-        writer.writerows(split_rows)
-
-    report_path = tmp_path / "split_report.json"
-    report_path.write_text(json.dumps({"source_sha256": "15519b39a1226f6013b3a6f15f605ea3af02df9189022bc734699decec213093", "split_summary": summarize_splits(split_rows)}), encoding="utf-8")
-
+    splits_path = ROOT / "data/splits/split_assignments_v0.1.csv"
+    report_path = ROOT / "reports/data_audit/phase2_split_report_v0.1.json"
     result = run_exploratory_baselines(
         dataset_path=DATASET,
         split_assignments_path=splits_path,
@@ -70,6 +56,8 @@ def test_full_baseline_pipeline_keeps_locked_test_sealed_and_excludes_safety(tmp
         model_path=tmp_path / "models/tfidf.joblib",
     )
 
+    assert result["report_version"] == "0.2.0"
+    assert str(tmp_path) not in json.dumps(result)
     assert result["training"]["records"] == 639
     assert result["validation"]["records"] == 138
     assert result["training"]["safety_handling_excluded"] == 72
@@ -89,5 +77,5 @@ def test_full_baseline_pipeline_keeps_locked_test_sealed_and_excludes_safety(tmp
         predictions = list(csv.DictReader(handle))
     assert len(predictions) == 138
     assert "tfidf_linear_svm_predicted" in predictions[0]
-    locked_ids = {row["record_id"] for row in split_rows if row["split"] == "locked_test"}
+    locked_ids = {line.split(",")[0] for line in splits_path.read_text(encoding="utf-8-sig").splitlines() if line.split(",")[2] == "locked_test"}
     assert not ({row["record_id"] for row in predictions} & locked_ids)

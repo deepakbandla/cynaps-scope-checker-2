@@ -1,6 +1,7 @@
 """Deterministic group-aware train/validation/locked-test assignment."""
 from __future__ import annotations
 
+import math
 import random
 from collections import Counter, defaultdict
 from typing import Any
@@ -20,13 +21,24 @@ def assign_group_splits(
     The objective is approximate stratification. Group integrity is absolute;
     exact percentages and exact class balance are secondary.
     """
-    ratios = ratios or DEFAULT_RATIOS
-    if set(ratios) != set(SPLIT_NAMES) or any(value <= 0 for value in ratios.values()):
+    ratios = DEFAULT_RATIOS if ratios is None else ratios
+    if set(ratios) != set(SPLIT_NAMES) or any(
+        isinstance(value, bool) or not isinstance(value, (int, float))
+        or not math.isfinite(value) or value <= 0 for value in ratios.values()
+    ):
         raise ValueError("ratios must define positive train, validation and locked_test values")
     total_ratio = sum(ratios.values())
+    if not math.isfinite(total_ratio):
+        raise ValueError("Invalid total ratio")
     ratios = {key: value / total_ratio for key, value in ratios.items()}
 
     record_to_group = {row["record_id"]: row["split_group_id"] for row in group_rows}
+    if len(group_rows) != len(records) or any(
+        not isinstance(group, str) or not group.strip() for group in record_to_group.values()
+    ):
+        raise ValueError("Expected one nonblank group per record")
+    if len(set(record_to_group.values())) < len(SPLIT_NAMES):
+        raise ValueError("At least three groups required")
     if len(record_to_group) != len(records) or set(record_to_group) != {r["id"] for r in records}:
         raise ValueError("Grouping map must cover the dataset exactly once")
 

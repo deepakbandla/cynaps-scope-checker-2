@@ -11,11 +11,13 @@ import hashlib
 import json
 import math
 import random
-from collections import defaultdict
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta
+from unicodedata import normalize
 from pathlib import Path
 from typing import Any
 
-from scope_checker.data.schema import LABEL_VALUES, RecordValidationError, validate_record
+from scope_checker.data.schema import LABEL_VALUES, validate_record
 
 EXPECTED_DATASET_SHA256 = "15519b39a1226f6013b3a6f15f605ea3af02df9189022bc734699decec213093"
 EXPECTED_RECORD_COUNT = 1017
@@ -153,6 +155,55 @@ def _write_csv(path: Path, fieldnames: list[str], rows: list[dict[str, Any]]) ->
         writer.writerows(rows)
 
 
+def _review_plan(
+    records: list[dict[str, Any]], double_review_fraction: float, seed: int
+) -> tuple[dict[str, Any], set[str], dict[str, list[str]]]:
+    """Derive immutable assignments from the source and trusted coordinator settings."""
+    if not 0.20 <= double_review_fraction <= 1.0:
+        raise ValueError("double_review_fraction must be between 0.20 and 1.00.")
+
+    sampled_ids, allocation, sample_meta = _build_second_review_sample(
+        records, double_review_fraction, seed
+    )
+
+    second_review_ids: set[str] = set(sampled_ids)
+    second_review_reason_map: dict[str, list[str]] = {}
+
+    for record in records:
+        record_id = record["id"]
+        reasons = _second_review_reasons(record)
+        if reasons:
+            second_review_ids.add(record_id)
+        batch_id = record["metadata"]["batch_id"]
+        labels = record["labels"]
+        if record_id in sampled_ids:
+            reasons.append("stratified_random_double_review_sample")
+        if batch_id == "BATCH_002":
+            reasons.append("batch_002_mandatory_first_pass_label_review")
+        if labels["expected_action"] == "fallback":
+            reasons.append("all_fallback_first_pass_review")
+
+        second_review_reason_map[record_id] = sorted(set(reasons))
+
+    second_count = len(second_review_ids)
+    plan = {
+        "first_pass_required_count": len(records),
+        "stratified_double_review_fraction": double_review_fraction,
+        "stratified_double_review_target_count": sample_meta["target"],
+        "stratified_joint_strata_count": sample_meta["strata_count"],
+        "stratified_random_seed": seed,
+        "stratified_allocation_by_action_and_scenario": allocation,
+        "second_pass_required_count_including_mandatory_cases": second_count,
+        "second_pass_fraction_including_mandatory_cases": round(second_count / len(records), 6),
+        "reviewer_independence_requirement": (
+            "The second-pass reviewer must be a different person from the first-pass reviewer. "
+            "Do not copy, reveal, or discuss first-pass labels, notes, or rationale before the "
+            "second-pass review is submitted. Reviewer identities must be recorded."
+        ),
+    }
+    return plan, second_review_ids, second_review_reason_map
+
+
 def prepare_review_artifacts(
     dataset_path: Path,
     output_dir: Path,
@@ -161,14 +212,10 @@ def prepare_review_artifacts(
     seed: int = 20261229,
 ) -> dict[str, Any]:
     """Build the review sidecar and blinded review packets without source edits."""
-    if not 0.20 <= double_review_fraction <= 1.0:
-        raise ValueError("double_review_fraction must be between 0.20 and 1.00.")
-
     source_before = dataset_path.read_bytes()
     records, dataset_hash = _read_dataset(dataset_path)
-    sampled_ids, allocation, sample_meta = _build_second_review_sample(
-        records, double_review_fraction, seed
-    )
+    plan, second_review_ids, reason_map = _review_plan(records, double_review_fraction, seed)
+    allocation = plan["stratified_allocation_by_action_and_scenario"]
 
     output_dir.mkdir(parents=True, exist_ok=True)
     packet_dir = output_dir / "packets"
@@ -178,15 +225,6 @@ def prepare_review_artifacts(
     assignment_rows: list[dict[str, Any]] = []
     round1_packet: list[dict[str, Any]] = []
     round2_packet: list[dict[str, Any]] = []
-    second_review_ids: set[str] = set(sampled_ids)
-    second_review_reason_map: dict[str, list[str]] = {}
-
-    for record in records:
-        record_id = record["id"]
-        reasons = _second_review_reasons(record)
-        if reasons:
-            second_review_ids.add(record_id)
-        second_review_reason_map[record_id] = reasons
 
     for record in records:
         record_id = record["id"]
@@ -194,14 +232,7 @@ def prepare_review_artifacts(
         batch_id = record["metadata"]["batch_id"]
         scenario = record["metadata"]["scenario_group"]
         stratum = f"{labels['expected_action']}|{scenario}"
-        reasons = list(second_review_reason_map[record_id])
-        if record_id in sampled_ids:
-            reasons.append("stratified_random_double_review_sample")
-        if batch_id == "BATCH_002":
-            reasons.append("batch_002_mandatory_first_pass_label_review")
-        if labels["expected_action"] == "fallback":
-            reasons.append("all_fallback_first_pass_review")
-
+        reasons = reason_map[record_id]
         first_id = f"R1:{record_id}"
         second_required = record_id in second_review_ids
         second_id = f"R2:{record_id}" if second_required else None
@@ -212,7 +243,7 @@ def prepare_review_artifacts(
                 "original_labels": labels,
                 "first_pass": _empty_review_pass(first_id, "pending"),
                 "second_pass_required": second_required,
-                "second_pass_reasons": sorted(set(reasons)),
+                "second_pass_reasons": reasons,
                 "second_pass": (
                     _empty_review_pass(second_id, "pending")
                     if second_required
@@ -237,7 +268,7 @@ def prepare_review_artifacts(
                 "stratum_action": labels["expected_action"],
                 "stratum_scenario": scenario,
                 "batch_id_coordinator_only": batch_id,
-                "assignment_reasons_coordinator_only": ";".join(sorted(set(reasons))),
+                "assignment_reasons_coordinator_only": ";".join(reasons),
                 "reviewer_id": "",
                 "assignment_status": "unassigned",
             }
@@ -267,7 +298,7 @@ def prepare_review_artifacts(
                     "stratum_action": labels["expected_action"],
                     "stratum_scenario": scenario,
                     "batch_id_coordinator_only": batch_id,
-                    "assignment_reasons_coordinator_only": ";".join(sorted(set(reasons))),
+                    "assignment_reasons_coordinator_only": ";".join(reasons),
                     "reviewer_id": "",
                     "assignment_status": "unassigned",
                 }
@@ -297,21 +328,7 @@ def prepare_review_artifacts(
             "sha256": dataset_hash,
             "record_count": len(records),
         },
-        "review_plan": {
-            "first_pass_required_count": len(records),
-            "stratified_double_review_fraction": double_review_fraction,
-            "stratified_double_review_target_count": sample_meta["target"],
-            "stratified_joint_strata_count": sample_meta["strata_count"],
-            "stratified_random_seed": seed,
-            "stratified_allocation_by_action_and_scenario": allocation,
-            "second_pass_required_count_including_mandatory_cases": second_count,
-            "second_pass_fraction_including_mandatory_cases": round(second_count / len(records), 6),
-            "reviewer_independence_requirement": (
-                "The second-pass reviewer must be a different person from the first-pass reviewer. "
-                "Do not copy, reveal, or discuss first-pass labels, notes, or rationale before the "
-                "second-pass review is submitted. Reviewer identities must be recorded."
-            ),
-        },
+        "review_plan": plan,
         "records": sidecar_records,
     }
 
@@ -341,15 +358,15 @@ def prepare_review_artifacts(
     report_dir.mkdir(parents=True, exist_ok=True)
     report_path = report_dir / "phase1_review_plan_v0.1.md"
     report_lines = [
-        "# Phase 1 — Human Review Plan v0.1",
+        "# Phase 1 â€” Human Review Plan v0.1",
         "",
         "**Status: GENERATED REVIEW PLAN. No human review has been completed.**",
         "",
         f"- Frozen source SHA-256: `{dataset_hash}`",
         f"- Source records: {len(records)}",
         f"- First-pass assignments: {len(records)} (all records)",
-        f"- Stratified second-pass sample target: {sample_meta['target']} ({double_review_fraction:.0%})",
-        f"- Joint strata (expected_action × scenario_group): {sample_meta['strata_count']}",
+        f"- Stratified second-pass sample target: {plan['stratified_double_review_target_count']} ({double_review_fraction:.0%})",
+        f"- Joint strata (expected_action Ã— scenario_group): {plan['stratified_joint_strata_count']}",
         f"- Total second-pass assignments after mandatory additions: {second_count}",
         f"- Actual second-pass fraction: {second_count / len(records):.1%}",
         f"- Stratified random seed: {seed}",
@@ -365,7 +382,7 @@ def prepare_review_artifacts(
         "",
         "## Joint-stratum allocation",
         "",
-        "| Expected action × scenario group | Second-pass sample |",
+        "| Expected action Ã— scenario group | Second-pass sample |",
         "|---|---:|",
     ]
     report_lines.extend(
@@ -385,11 +402,11 @@ def prepare_review_artifacts(
             "",
             "## Files generated",
             "",
-            "- `data/review/phase1_review_sidecar_v0.1.json` — separate review/adjudication sidecar initialized with original labels and pending review slots.",
-            "- `data/review/phase1_review_assignments_v0.1.csv` — coordinator-only assignment register.",
-            "- `data/review/packets/phase1_blind_review_round1_v0.1.csv` — blinded first-pass packet.",
-            "- `data/review/packets/phase1_blind_review_round2_v0.1.csv` — blinded independent second-pass packet.",
-            "- `reports/data_audit/phase1_review_plan_v0.1.md` — this plan.",
+            "- `data/review/phase1_review_sidecar_v0.1.json` â€” separate review/adjudication sidecar initialized with original labels and pending review slots.",
+            "- `data/review/phase1_review_assignments_v0.1.csv` â€” coordinator-only assignment register.",
+            "- `data/review/packets/phase1_blind_review_round1_v0.1.csv` â€” blinded first-pass packet.",
+            "- `data/review/packets/phase1_blind_review_round2_v0.1.csv` â€” blinded independent second-pass packet.",
+            "- `reports/data_audit/phase1_review_plan_v0.1.md` â€” this plan.",
             "",
             "No raw dataset or manifest file is modified. No labels are corrected automatically. No reviewer identity or review completion is fabricated.",
         ]
@@ -402,10 +419,10 @@ def prepare_review_artifacts(
     return {
         "record_count": len(records),
         "first_pass_assignments": len(records),
-        "stratified_second_pass_target": sample_meta["target"],
+        "stratified_second_pass_target": plan["stratified_double_review_target_count"],
         "second_pass_assignments": second_count,
         "second_pass_fraction": second_count / len(records),
-        "joint_strata": sample_meta["strata_count"],
+        "joint_strata": plan["stratified_joint_strata_count"],
         "dataset_sha256": dataset_hash,
         "sidecar_path": sidecar_path,
         "assignments_path": assignments_path,
@@ -415,59 +432,145 @@ def prepare_review_artifacts(
     }
 
 
-def validate_review_sidecar(sidecar: dict[str, Any], source_records: list[dict[str, Any]]) -> None:
-    """Validate sidecar linkage, pending review slots, and allowed label values."""
-    if sidecar.get("review_schema_version") != REVIEW_SCHEMA_VERSION:
-        raise ValueError("Unsupported review sidecar schema version.")
-    if sidecar.get("source_dataset", {}).get("sha256") != EXPECTED_DATASET_SHA256:
-        raise ValueError("Review sidecar does not reference the frozen source hash.")
+def _identity(value: str) -> str:
+    return normalize("NFKC", value).strip().casefold()
 
-    expected = {record["id"]: record["labels"] for record in source_records}
+
+def _validate_slot(
+    slot: dict[str, Any], assignment: str | None, roster: set[str]
+) -> datetime | None:
+    """A pending slot has no findings. A policy question may leave labels unknown."""
+    decision = assignment is None
+    time_key = "adjudicated_at_utc" if decision else "reviewed_at_utc"
+    pending = "pending_reviews" if decision else "pending"
+    completed = "adjudicated" if decision else "submitted"
+    uncertain = "unresolved" if decision else "needs_adjudication"
+    keys = {"status", "reviewer_id", "labels", "reviewed_rationale", "notes", time_key}
+    if not decision:
+        keys.add("assignment_id")
+    if not isinstance(slot, dict) or set(slot) != keys or slot.get("assignment_id") != assignment:
+        raise ValueError("Invalid review fields or assignment ID.")
+    status = slot["status"]
+    if status not in (pending, completed, uncertain):
+        raise ValueError("Invalid review status.")
+    labels = slot["labels"]
+    if not isinstance(labels, dict) or set(labels) != set(LABEL_DIMENSIONS):
+        raise ValueError("Invalid label fields.")
+    for key, value in labels.items():
+        if value is None and status != completed:
+            continue
+        if status == pending or not isinstance(value, str) or value not in LABEL_VALUES[key]:
+            raise ValueError(f"Invalid or incomplete {key} label.")
+    reviewer = slot["reviewer_id"]
+    if reviewer is not None and (not isinstance(reviewer, str) or not _identity(reviewer)):
+        raise ValueError("Invalid reviewer ID.")
+    if slot["notes"] is not None and not isinstance(slot["notes"], str):
+        raise ValueError("Invalid notes.")
+    if status == pending:
+        if any(slot[key] is not None for key in (time_key, "reviewed_rationale", "notes")):
+            raise ValueError("Pending slot contains review evidence.")
+        return None
+    if reviewer is None or reviewer not in roster:
+        raise ValueError("Review requires a coordinator-verified reviewer ID.")
+    if not isinstance(slot["reviewed_rationale"], str) or not slot["reviewed_rationale"].strip():
+        raise ValueError("Review requires a rationale.")
+    if status == uncertain and not (slot["notes"] or "").strip():
+        raise ValueError("Record the unresolved question in notes.")
+    timestamp = slot[time_key]
+    if not isinstance(timestamp, str) or "T" not in timestamp:
+        raise ValueError("Expected a UTC timestamp.")
+    when = datetime.fromisoformat(timestamp)
+    if when.utcoffset() != timedelta(0):
+        raise ValueError("Timestamp must be UTC.")
+    return when
+
+
+def validate_review_sidecar(
+    sidecar: dict[str, Any], source_records: list[dict[str, Any]], *,
+    reviewer_ids: set[str] | None = None, seed: int = 20261229,
+    double_review_fraction: float = 0.20,
+) -> None:
+    """Check a review against trusted source records, plan settings and reviewer roster."""
+    roster = reviewer_ids or set()
+    if any(not isinstance(v, str) or not _identity(v) for v in roster) or len(
+        {_identity(v) for v in roster}
+    ) != len(roster):
+        raise ValueError("Invalid or ambiguous reviewer roster.")
+    if not isinstance(sidecar, dict) or sidecar.get("review_schema_version") != REVIEW_SCHEMA_VERSION:
+        raise ValueError("Unsupported review sidecar schema version.")
+    expected = {r["id"]: r["labels"] for r in source_records}
+    if len(expected) != EXPECTED_RECORD_COUNT or len(expected) != len(source_records):
+        raise ValueError("Invalid source coverage.")
+    source = {
+        "sha256": EXPECTED_DATASET_SHA256, "record_count": EXPECTED_RECORD_COUNT,
+        "file_name": "cynaps_batches_001_002_003_004_v1.2.0.jsonl",
+    }
+    if sidecar.get("source_dataset") != source or sidecar.get("protocol_version") != PROTOCOL_VERSION:
+        raise ValueError("Review source or protocol mismatch.")
+    plan, second_ids, reasons = _review_plan(source_records, double_review_fraction, seed)
+    if sidecar.get("review_plan") != plan:
+        raise ValueError("Review plan mismatch.")
     entries = sidecar.get("records")
     if not isinstance(entries, list) or len(entries) != len(expected):
         raise ValueError("Sidecar record count does not match source dataset.")
-
     seen: set[str] = set()
     for entry in entries:
-        record_id = entry.get("record_id")
-        if record_id not in expected or record_id in seen:
-            raise ValueError(f"Unknown or duplicate sidecar record ID: {record_id!r}")
-        seen.add(record_id)
-        if entry.get("original_labels") != expected[record_id]:
-            raise ValueError(f"Original labels mismatch for record {record_id}.")
-        for pass_name in ("first_pass", "second_pass"):
-            review_pass = entry.get(pass_name)
-            if review_pass is None:
-                if pass_name == "first_pass" or entry.get("second_pass_required"):
-                    raise ValueError(f"Missing required {pass_name} for {record_id}.")
-                continue
-            if review_pass.get("status") not in {"pending", "submitted", "needs_adjudication"}:
-                raise ValueError(f"Invalid {pass_name} status for {record_id}.")
-            reviewer_id = review_pass.get("reviewer_id")
-            if review_pass.get("status") in {"submitted", "needs_adjudication"} and not (
-                isinstance(reviewer_id, str) and reviewer_id.strip()
+        rid = entry.get("record_id") if isinstance(entry, dict) else None
+        if not isinstance(rid, str) or rid not in expected or rid in seen:
+            raise ValueError("Unknown or duplicate sidecar record ID.")
+        seen.add(rid)
+        if entry.get("original_labels") != expected[rid]:
+            raise ValueError(f"Original labels mismatch for record {rid}.")
+        required = rid in second_ids
+        if (entry.get("second_pass_required") is not required
+                or entry.get("second_pass_reasons") != reasons[rid]
+                or "second_pass" not in entry or (entry["second_pass"] is not None) != required):
+            raise ValueError(f"Second-pass assignment mismatch for {rid}.")
+        first, second = entry.get("first_pass"), entry["second_pass"]
+        times = [_validate_slot(first, f"R1:{rid}", roster)]
+        if required:
+            times.append(_validate_slot(second, f"R2:{rid}", roster))
+            if first["reviewer_id"] and second["reviewer_id"] and (
+                _identity(first["reviewer_id"]) == _identity(second["reviewer_id"])
             ):
-                raise ValueError(f"Submitted {pass_name} lacks reviewer_id for {record_id}.")
-            labels = review_pass.get("labels")
-            if not isinstance(labels, dict) or set(labels) != set(LABEL_DIMENSIONS):
-                raise ValueError(f"Invalid {pass_name} label fields for {record_id}.")
-            for dimension, value in labels.items():
-                if value is not None and value not in LABEL_VALUES[dimension]:
-                    raise ValueError(
-                        f"Invalid {dimension} value {value!r} in {pass_name} for {record_id}."
-                    )
-        first = entry.get("first_pass")
-        second = entry.get("second_pass")
-        if second is not None:
-            first_reviewer = first.get("reviewer_id") if first else None
-            second_reviewer = second.get("reviewer_id")
-            if (
-                isinstance(first_reviewer, str)
-                and first_reviewer.strip()
-                and isinstance(second_reviewer, str)
-                and second_reviewer.strip()
-                and first_reviewer.strip() == second_reviewer.strip()
-            ):
-                raise ValueError(f"First and second reviewers must differ for {record_id}.")
-    if seen != set(expected):
-        raise ValueError("Sidecar does not cover every source record.")
+                raise ValueError(f"First and second reviewers must differ for {rid}.")
+        decided = _validate_slot(entry.get("adjudication"), None, roster)
+        if decided is not None and any(t is None or t > decided for t in times):
+            raise ValueError(f"Adjudication precedes required reviews for {rid}.")
+
+
+def review_summary(sidecar: dict[str, Any], source_records: list[dict[str, Any]],
+                   reviewer_ids: set[str] | None = None) -> dict[str, Any]:
+    """Summarize the frozen plan without publishing reviewer details or free text."""
+    validate_review_sidecar(sidecar, source_records, reviewer_ids=reviewer_ids)
+    entries = sidecar["records"]
+    counts = {
+        name: dict(Counter(e[name]["status"] for e in entries if e[name] is not None))
+        for name in ("first_pass", "second_pass", "adjudication")
+    }
+    pairs = [
+        (e["first_pass"]["labels"], e["second_pass"]["labels"])
+        for e in entries if e["second_pass"] and
+        e["first_pass"]["status"] == e["second_pass"]["status"] == "submitted"
+    ]
+    return {
+        "source_sha256": EXPECTED_DATASET_SHA256,
+        "protocol": PROTOCOL_VERSION,
+        "status_counts": counts,
+        "submitted_pairs": len(pairs),
+        "exact_agreements": sum(a == b for a, b in pairs),
+        "disagreements_by_dimension": {
+            key: sum(a[key] != b[key] for a, b in pairs) for key in LABEL_DIMENSIONS
+        },
+        "open_questions": sum(
+            e["adjudication"]["status"] == "unresolved" or (
+                e["adjudication"]["status"] == "pending_reviews" and any(
+                    slot and slot["status"] == "needs_adjudication"
+                    for slot in (e["first_pass"], e["second_pass"])
+                )
+            ) for e in entries
+        ),
+        "remaining_without_final_labels": sum(
+            e["adjudication"]["status"] != "adjudicated" for e in entries
+        ),
+    }

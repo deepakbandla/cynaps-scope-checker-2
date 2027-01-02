@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -26,39 +27,10 @@ from sklearn.metrics import (
 )
 from sklearn.pipeline import FeatureUnion, Pipeline
 
-from scope_checker.data.grouping import EXPECTED_DATASET_SHA256, load_frozen_records
+from scope_checker.data.experiments import SPLIT_SHA256, load_experiment_records
+from scope_checker.data.grouping import EXPECTED_DATASET_SHA256
 
 CLASS_LABELS = ("allow", "out_of_scope", "fallback")
-EXPECTED_SPLITS = {"train", "validation", "locked_test"}
-
-
-def _read_split_assignments(path: Path, expected_count: int) -> dict[str, dict[str, str]]:
-    with path.open("r", encoding="utf-8-sig", newline="") as handle:
-        rows = list(csv.DictReader(handle))
-    required = {
-        "record_id", "split_group_id", "split", "expected_action",
-        "exploratory_baseline_eligible", "baseline_exclusion_reason", "scenario_group",
-    }
-    if not rows or not required.issubset(rows[0]):
-        raise ValueError("Split assignment CSV is empty or missing required columns")
-    by_id: dict[str, dict[str, str]] = {}
-    group_to_split: dict[str, str] = {}
-    for row in rows:
-        record_id = row["record_id"]
-        if record_id in by_id:
-            raise ValueError(f"Duplicate split assignment for {record_id}")
-        if row["split"] not in EXPECTED_SPLITS:
-            raise ValueError(f"Unexpected split {row['split']!r} for {record_id}")
-        prior = group_to_split.setdefault(row["split_group_id"], row["split"])
-        if prior != row["split"]:
-            raise ValueError(f"Group {row['split_group_id']} crosses split boundaries")
-        expected_eligible = "false" if row["expected_action"] == "safety_handling" else "true"
-        if row["exploratory_baseline_eligible"] != expected_eligible:
-            raise ValueError(f"Incorrect baseline eligibility for {record_id}")
-        by_id[record_id] = row
-    if len(by_id) != expected_count:
-        raise ValueError(f"Expected {expected_count} split assignments, found {len(by_id)}")
-    return by_id
 
 
 def _metrics(y_true: list[str], y_pred: list[str]) -> dict[str, Any]:
@@ -116,14 +88,10 @@ def run_exploratory_baselines(
     random_seed: int = 20261229,
 ) -> dict[str, Any]:
     """Fit dummy, TF-IDF/logistic and TF-IDF/LinearSVC; evaluate on validation only."""
-    records, dataset_digest = load_frozen_records(dataset_path)
-    if dataset_digest != EXPECTED_DATASET_SHA256:
-        raise ValueError("Frozen dataset hash mismatch")
-
+    records, split_by_id = load_experiment_records(dataset_path, split_assignments_path)
     split_report = json.loads(split_report_path.read_text(encoding="utf-8"))
-    if split_report.get("source_sha256") != dataset_digest:
+    if split_report.get("source_sha256") != EXPECTED_DATASET_SHA256:
         raise ValueError("Split report does not match the frozen source dataset")
-    split_by_id = _read_split_assignments(split_assignments_path, len(records))
 
     train_rows: list[dict[str, Any]] = []
     validation_rows: list[dict[str, Any]] = []
@@ -211,7 +179,7 @@ def run_exploratory_baselines(
 
     prediction_path = output_dir / "phase2_validation_predictions_v0.1.csv"
     with prediction_path.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=[
+        writer = csv.DictWriter(handle, lineterminator="\n", fieldnames=[
             "record_id", "actual", "dummy_predicted",
             "tfidf_logistic_predicted", "tfidf_logistic_error_type",
             "tfidf_linear_svm_predicted", "tfidf_linear_svm_error_type",
@@ -231,9 +199,10 @@ def run_exploratory_baselines(
             })
 
     result = {
-        "report_version": "0.1.0",
+        "report_version": "0.2.0",
         "status": "EXPLORATORY_BASELINES_ONLY_UNREVIEWED_SYNTHETIC_LABELS",
-        "source_dataset_sha256": dataset_digest,
+        "source_dataset_sha256": EXPECTED_DATASET_SHA256,
+        "split_sha256": SPLIT_SHA256,
         "random_seed": random_seed,
         "scikit_learn_version": sklearn.__version__,
         "label_status": "All labels are unreviewed synthetic annotations; not verified Cynaps policy.",
@@ -251,7 +220,6 @@ def run_exploratory_baselines(
         },
         "locked_test": {
             "status": "SEALED_NOT_USED", "records_evaluated": 0,
-            "safety_handling_excluded_from_any_baseline": excluded_safety["locked_test"],
         },
         "class_order": list(CLASS_LABELS),
         "baselines": {
@@ -268,10 +236,11 @@ def run_exploratory_baselines(
             "logistic_regression": {"C": 1.0, "max_iter": 2000, "class_weight": None, "solver": "lbfgs"},
             "linear_svc": {"C": 1.0, "max_iter": 5000, "class_weight": None, "dual": "auto"},
         },
+        "artifact_path_base": "report_directory",
         "artifacts": {
-            "tfidf_logistic_model": str(model_path),
-            "tfidf_linear_svc_model": str(svm_model_path),
-            "validation_predictions": str(prediction_path),
+            "tfidf_logistic_model": Path(os.path.relpath(model_path, output_dir)).as_posix(),
+            "tfidf_linear_svc_model": Path(os.path.relpath(svm_model_path, output_dir)).as_posix(),
+            "validation_predictions": Path(os.path.relpath(prediction_path, output_dir)).as_posix(),
         },
         "limitations": [
             "Synthetic and unreviewed labels; metrics describe agreement with those labels only.",
